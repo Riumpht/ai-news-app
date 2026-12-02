@@ -6,6 +6,10 @@
 
 저장소에는 아직 `create-next-app`이 만든 기본 구조만 있습니다(Next.js 16, React 19, Tailwind CSS 4, TypeScript, App Router, `src/` 구조, `@/*` → `src/*` 별칭). **무엇을 만들지는 `PRD.md`(한국어)가 기준입니다.** 구현 전에 반드시 읽으세요. 앱 코드, 로그인, DB와 그 밖의 PRD 의존성(Clerk, Drizzle/Neon, `rss-parser`, `@anthropic-ai/sdk`)은 아직 없으며, PRD §11의 순서대로 단계별로 추가합니다. 사용자가 구현을 명시적으로 승인하기 전에는 문서와 계획만 작성하세요.
 
+## UI 가이드
+
+화면이나 컴포넌트를 만들거나 고치기 전에 `ui.md`(한국어)를 읽고 따르세요. 색상, 타이포그래피, 레이아웃, 컴포넌트, 화면 상태, 반응형, 접근성의 Tailwind CSS 기준이 정리되어 있습니다. 기능 요구사항은 `PRD.md`가 기준입니다.
+
 ## 명령어
 
 ```bash

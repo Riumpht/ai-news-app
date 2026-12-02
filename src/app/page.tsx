@@ -1,17 +1,19 @@
-import { Show } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import SignInGate from "@/components/SignInGate";
 
 export default function Home() {
   return (
-    <>
-      <Show when="signed-out">
-        <SignInGate />
-      </Show>
-      <Show when="signed-in">
-        <main className="flex flex-1 items-center justify-center p-6">
-          <p className="text-zinc-600">로그인되었습니다. 뉴스 화면은 다음 단계에서 만듭니다.</p>
-        </main>
-      </Show>
-    </>
+    <Suspense>
+      <Gate />
+    </Suspense>
   );
+}
+
+// 로그인했으면 대시보드로 보내고, 아니면 로그인 화면을 보여준다.
+async function Gate() {
+  const { userId } = await auth();
+  if (userId) redirect("/dashboard");
+  return <SignInGate />;
 }

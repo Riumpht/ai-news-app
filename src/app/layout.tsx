@@ -1,4 +1,4 @@
-import { ClerkProvider, Show, UserButton } from "@clerk/nextjs";
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
@@ -25,15 +25,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-zinc-950">
         {/* Clerk는 요청 시점에 로그인 상태를 읽으므로 Suspense 안에 둔다. */}
         <Suspense>
-          <ClerkProvider>
-            <Show when="signed-in">
-              <header className="flex justify-end p-4">
-                <UserButton />
-              </header>
-            </Show>
+          <ClerkProvider signInFallbackRedirectUrl="/dashboard" signUpFallbackRedirectUrl="/dashboard">
             {children}
           </ClerkProvider>
         </Suspense>
