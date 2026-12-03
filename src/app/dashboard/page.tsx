@@ -3,6 +3,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import AppHeader from "@/components/AppHeader";
 import Dashboard from "@/components/Dashboard";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
@@ -52,17 +53,54 @@ async function DashboardData() {
   return <Dashboard categories={userCategories} articles={rows} />;
 }
 
+const bone = "rounded bg-zinc-200 dark:bg-zinc-800";
+
+// 실제 화면(헤더, 카테고리 바, 카드)과 같은 틀을 그려 데이터가 와도 화면이 밀리지 않게 한다.
 function ArticleSkeleton() {
   return (
-    <div
-      className="mx-auto grid w-full max-w-6xl gap-5 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-3"
-      role="status" aria-label="뉴스를 불러오는 중">
-      {Array.from({ length: 6 }, (_, i) => (
-        <div
-          key={i}
-          className="h-64 animate-pulse rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
-        />
-      ))}
-    </div>
+    <>
+      <AppHeader>
+        <span aria-hidden className={`h-8 w-20 animate-pulse rounded-lg sm:h-9 sm:w-28 ${bone}`} />
+      </AppHeader>
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+        <p role="status" className="sr-only">
+          뉴스를 불러오는 중…
+        </p>
+        <div aria-hidden className="flex gap-2 overflow-hidden py-1">
+          {[14, 20, 24, 20, 14, 16].map((width, i) => (
+            <span
+              key={i}
+              style={{ width: `${width * 4}px` }}
+              className={`h-8 shrink-0 animate-pulse rounded-full ${bone}`}
+            />
+          ))}
+        </div>
+        <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div
+              key={i}
+              className="flex animate-pulse flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+            >
+              <div className="flex items-center justify-between">
+                <span className={`h-5 w-16 rounded-full ${bone}`} />
+                <span className={`h-3 w-28 ${bone}`} />
+              </div>
+              <span className={`h-5 w-11/12 ${bone}`} />
+              <span className={`h-5 w-2/3 ${bone}`} />
+              <div className="space-y-2 pt-1">
+                <span className={`block h-3.5 w-full ${bone}`} />
+                <span className={`block h-3.5 w-full ${bone}`} />
+                <span className={`block h-3.5 w-full ${bone}`} />
+                <span className={`block h-3.5 w-4/5 ${bone}`} />
+              </div>
+              <div className="mt-2 flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                <span className={`h-4 w-20 ${bone}`} />
+                <span className={`h-8 w-24 rounded-lg ${bone}`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
+    </>
   );
 }
