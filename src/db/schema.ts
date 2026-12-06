@@ -32,13 +32,17 @@ export const articles = pgTable(
     source: text().$type<ArticleSource>().notNull(),
     url: text().notNull(),
     originalTitle: text().notNull(),
-    titleKo: text().notNull(),
-    summaryKo: text().notNull(),
+    summary: text(), // RSS 본문 스니펫(원문). 나중에 Claude 입력으로도 쓴다.
+    // null이면 아직 Claude가 번역·요약하지 않은 기사다.
+    titleKo: text(),
+    summaryKo: text(),
     // 카테고리 삭제 시 기사를 '기타'로 옮기는 일은 앱 코드가 먼저 처리한다.
     categoryId: integer()
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),
     publishedAt: timestamp({ withTimezone: true }),
+    // 카드 대표 이미지. null이면 아직 찾지 않았고, 빈 문자열이면 찾았지만 없었다.
+    imageUrl: text(),
     notionPageUrl: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

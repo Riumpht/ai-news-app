@@ -5,6 +5,7 @@ import { fetchNews } from "@/app/dashboard/actions";
 import AppHeader from "./AppHeader";
 import ArticleCard, { type ArticleCardData } from "./ArticleCard";
 import CategoryBar from "./CategoryBar";
+import Pagination from "./Pagination";
 import { primaryButton, primaryButtonCompact, secondaryButton } from "./styles";
 import { useFlip } from "./useFlip";
 
@@ -15,11 +16,30 @@ type Props = {
 
 type Notice = { success?: string; warnings: string[] };
 
+const PAGE_SIZE = 9;
+
 export default function Dashboard({ categories, articles }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, startTransition] = useTransition();
-  const visible = selected === null ? articles : articles.filter((a) => a.categoryId === selected);
+  const [page, setPage] = useState(1);
+  const filtered = selected === null ? articles : articles.filter((a) => a.categoryId === selected);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  // 기사가 줄어(카테고리 삭제 등) 현재 페이지가 사라지면 마지막 페이지를 보여준다.
+  const currentPage = Math.min(page, totalPages);
+  const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  // 카테고리를 바꾸면 첫 페이지부터 보여준다.
+  function selectCategory(id: number | null) {
+    setSelected(id);
+    setPage(1);
+  }
+
+  function changePage(next: number) {
+    setPage(next);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
 
   // 탭을 바꾸거나 새 기사가 들어오면, 남는 카드는 새 자리로 미끄러지고 새 카드는 아래에서 떠오른다.
   const gridRef = useRef<HTMLDivElement>(null);
@@ -42,7 +62,8 @@ export default function Dashboard({ categories, articles }: Props) {
         }
         const warnings: string[] = [];
         if (result.failedSources.length) warnings.push(`${result.failedSources.join(", ")} 뉴스를 가져오지 못했습니다.`);
-        if (result.failedArticles) warnings.push(`기사 ${result.failedArticles}개는 처리하지 못했습니다.`);
+        // 새 기사는 최신순으로 앞에 오므로 첫 페이지로 돌아간다.
+        if (result.added) setPage(1);
         setNotice({
           success: result.added ? `새 기사 ${result.added}개를 추가했습니다.` : "새 기사가 없습니다.",
           warnings,
@@ -87,13 +108,16 @@ export default function Dashboard({ categories, articles }: Props) {
             </div>
           )
         )}
-        <CategoryBar categories={categories} selected={selected} onSelect={setSelected} />
+        <CategoryBar categories={categories} selected={selected} onSelect={selectCategory} />
         {visible.length > 0 ? (
-          <div ref={gridRef} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((article) => (
-              <ArticleCard key={article.id} article={article} />
-            ))}
-          </div>
+          <>
+            <div ref={gridRef} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((article) => (
+                <ArticleCard key={article.id} article={article} />
+              ))}
+            </div>
+            <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
+          </>
         ) : articles.length === 0 ? (
           // 처음 가져오는 동안에는 위의 진행 안내만 보여준다.
           !pending && (
@@ -106,7 +130,7 @@ export default function Dashboard({ categories, articles }: Props) {
           )
         ) : (
           <EmptyState title="이 카테고리에는 뉴스가 없습니다.">
-            <button type="button" onClick={() => setSelected(null)} className={secondaryButton}>
+            <button type="button" onClick={() => selectCategory(null)} className={secondaryButton}>
               전체 보기
             </button>
           </EmptyState>

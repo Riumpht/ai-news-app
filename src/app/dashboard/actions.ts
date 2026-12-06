@@ -67,9 +67,6 @@ export async function deleteCategory(categoryId: number): Promise<{ error?: stri
 
 export async function fetchNews(): Promise<CollectResult | { error: string }> {
   const userId = await requireUserId();
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return { error: "ANTHROPIC_API_KEY가 설정되지 않았습니다. .env.local에 추가한 뒤 서버를 다시 시작하세요." };
-  }
   try {
     const result = await collectNews(userId);
     revalidatePath("/dashboard");

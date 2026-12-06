@@ -122,6 +122,8 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 
 ```
 ┌──────────────────────────────┐
+│        대표 이미지 (16:9)     │
+├──────────────────────────────┤
 │ [카테고리]      출처 · 발행일 │
 │ 한국어 제목 (최대 2줄)        │
 │ 한국어 요약 (3~4문장)         │
@@ -131,7 +133,10 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 └──────────────────────────────┘
 ```
 
-- 카드: `flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md`
+- 카드: `group flex flex-col rounded-xl border border-zinc-200 bg-white shadow-sm transition-shadow hover:shadow-md`, 이미지 아래 본문은 `flex flex-1 flex-col gap-3 p-5`
+- 대표 이미지: 카드 맨 위, `aspect-video w-full rounded-t-xl object-cover`. 카드에 마우스를 올리면 살짝 확대(`group-hover:scale-[1.03]`, 움직임 줄이기 설정에서는 끔). 제목이 바로 아래 있으므로 `alt=""`, `loading="lazy"`
+  - 이미지 출처: The Verge는 RSS 본문의 첫 이미지, TechCrunch는 기사 페이지의 `og:image`
+  - 이미지가 없거나 불러오지 못하면 같은 크기의 연한 그라데이션(`from-indigo-50 to-zinc-100`)에 출처 이름을 보여줍니다(레이아웃이 흔들리지 않게)
 - 카테고리 배지: `rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700` (다크: `dark:bg-indigo-950 dark:text-indigo-300`)
 - 출처 표기: `TechCrunch` / `The Verge`
 - 날짜 표기: `2026. 12. 2.` (`ko-KR`). 발행일이 없으면 생략합니다.
@@ -160,12 +165,20 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 | 보조('Notion 저장') | `rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100` |
 | 비활성 | `disabled:cursor-not-allowed disabled:opacity-50` |
 
+### 6.5 페이지 나누기
+
+- 한 페이지에 카드 9개(3열 × 3줄). 선택한 카테고리의 기사 안에서 나눕니다.
+- 카드 그리드 아래 가운데에 '‹'(이전), 페이지 번호, '›'(다음) 버튼을 둡니다(`<nav aria-label="페이지">`, 현재 페이지는 `aria-current="page"`).
+- 현재 페이지: `bg-indigo-600 text-white`, 나머지: `border border-zinc-200 bg-white hover:bg-zinc-100`, 모두 `rounded-lg h-9`.
+- 페이지가 7개를 넘으면 처음·끝과 현재 주변만 보여주고 나머지는 '…'로 줄입니다(모바일에서도 한 줄).
+- 페이지가 1개뿐이면 숨깁니다. 카테고리를 바꾸거나 새 기사를 가져오면 1페이지로 돌아가고, 페이지를 바꾸면 화면 맨 위로 올라갑니다.
+
 ## 7. 화면 상태
 
 | 상황 | 표시 |
 |---|---|
 | 가져오는 중 | 버튼에 스피너와 '가져오는 중…', 버튼 비활성화. 카테고리 바 위에 "기사를 번역·요약하는 중입니다. 몇 분 걸릴 수 있습니다."(`role="status"`). 기존 카드는 유지 |
-| 첫 로딩 | 헤더·카테고리 바·카드 모양을 갖춘 스켈레톤(`animate-pulse`). 카드 6개 안에 배지·제목·요약 줄 모양을 그리고, 화면에는 안 보이는 "뉴스를 불러오는 중…"(`sr-only`)을 둡니다 |
+| 첫 로딩 | 헤더·카테고리 바·카드 모양을 갖춘 스켈레톤(`animate-pulse`). 카드 9개 안에 이미지·배지·제목·요약 줄 모양을 그리고, 화면에는 안 보이는 "뉴스를 불러오는 중…"(`sr-only`)을 둡니다 |
 | 가져오기 완료 | "새 기사 N개를 추가했습니다." (0개면 "새 기사가 없습니다.") — 성공색 |
 | 한 출처·일부 기사 실패 | 완료 문구와 따로, 그 아래에 경고: "The Verge 뉴스를 가져오지 못했습니다." — 오류색, `role="alert"` |
 | 뉴스 없음 | 점선 테두리 상자(`rounded-xl border border-dashed`) 가운데에 아이콘, "아직 수집한 뉴스가 없습니다.", 안내 문구("TechCrunch와 The Verge의 AI 뉴스를 가져와 한국어로 요약해 드립니다."), '뉴스 가져오기' 버튼. 가져오는 중에는 이 상자 대신 진행 안내만 보여줍니다 |

@@ -99,8 +99,8 @@ export async function saveToNotion(userId: string, articleId: number): Promise<S
   if (!process.env.ANTHROPIC_API_KEY) return { error: "ANTHROPIC_API_KEY가 설정되지 않았습니다." };
 
   const page = {
-    한국어제목: article.titleKo,
-    요약: article.summaryKo,
+    한국어제목: article.titleKo ?? article.originalTitle,
+    요약: article.summaryKo ?? article.summary ?? "",
     원문제목: article.originalTitle,
     원문링크: article.url,
     출처: article.source,

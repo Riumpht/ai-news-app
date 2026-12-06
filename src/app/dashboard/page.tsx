@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "대시보드 | AI 뉴스 수집기",
 };
 
-// 뉴스 가져오기는 기사마다 Claude를 호출하므로 오래 걸릴 수 있다.
+// 뉴스 가져오기는 RSS 응답을 기다리므로 시간이 걸릴 수 있다.
 export const maxDuration = 300;
 
 export default function DashboardPage() {
@@ -34,9 +34,12 @@ async function DashboardData() {
       id: articles.id,
       source: articles.source,
       url: articles.url,
+      originalTitle: articles.originalTitle,
+      summary: articles.summary,
       titleKo: articles.titleKo,
       summaryKo: articles.summaryKo,
       publishedAt: articles.publishedAt,
+      imageUrl: articles.imageUrl,
       notionPageUrl: articles.notionPageUrl,
       categoryId: articles.categoryId,
       categoryName: categories.name,
@@ -76,26 +79,29 @@ function ArticleSkeleton() {
           ))}
         </div>
         <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
+          {Array.from({ length: 9 }, (_, i) => (
             <div
               key={i}
-              className="flex animate-pulse flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+              className="flex animate-pulse flex-col rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
             >
-              <div className="flex items-center justify-between">
-                <span className={`h-5 w-16 rounded-full ${bone}`} />
-                <span className={`h-3 w-28 ${bone}`} />
-              </div>
-              <span className={`h-5 w-11/12 ${bone}`} />
-              <span className={`h-5 w-2/3 ${bone}`} />
-              <div className="space-y-2 pt-1">
-                <span className={`block h-3.5 w-full ${bone}`} />
-                <span className={`block h-3.5 w-full ${bone}`} />
-                <span className={`block h-3.5 w-full ${bone}`} />
-                <span className={`block h-3.5 w-4/5 ${bone}`} />
-              </div>
-              <div className="mt-2 flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                <span className={`h-4 w-20 ${bone}`} />
-                <span className={`h-8 w-24 rounded-lg ${bone}`} />
+              <span className="aspect-video w-full rounded-t-xl bg-zinc-200 dark:bg-zinc-800" />
+              <div className="flex flex-col gap-3 p-5">
+                <div className="flex items-center justify-between">
+                  <span className={`h-5 w-16 rounded-full ${bone}`} />
+                  <span className={`h-3 w-28 ${bone}`} />
+                </div>
+                <span className={`h-5 w-11/12 ${bone}`} />
+                <span className={`h-5 w-2/3 ${bone}`} />
+                <div className="space-y-2 pt-1">
+                  <span className={`block h-3.5 w-full ${bone}`} />
+                  <span className={`block h-3.5 w-full ${bone}`} />
+                  <span className={`block h-3.5 w-full ${bone}`} />
+                  <span className={`block h-3.5 w-4/5 ${bone}`} />
+                </div>
+                <div className="mt-2 flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                  <span className={`h-4 w-20 ${bone}`} />
+                  <span className={`h-8 w-24 rounded-lg ${bone}`} />
+                </div>
               </div>
             </div>
           ))}
