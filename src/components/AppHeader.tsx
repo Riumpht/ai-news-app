@@ -5,8 +5,9 @@ import Link from "next/link";
 import { focusRing } from "./styles";
 
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
+  // 스크롤해도 위에 붙어 있다. z-30은 카드 전체 링크(z-10)보다 위.
   return (
-    <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link href="/dashboard" className={`truncate text-lg font-bold tracking-tight sm:text-xl ${focusRing}`}>
           AI 뉴스 수집기

@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useDeferredValue, useRef, useState, useTransition } from "react";
 import { fetchNews } from "@/app/dashboard/actions";
+import type { ArticleSource } from "@/db/schema";
 import AppHeader from "./AppHeader";
 import ArticleCard, { type ArticleCardData } from "./ArticleCard";
 import CategoryBar from "./CategoryBar";
+import FilterBar from "./FilterBar";
 import Pagination from "./Pagination";
 import { primaryButton, primaryButtonCompact, secondaryButton } from "./styles";
 import { useFlip } from "./useFlip";
+import { useNow } from "./useNow";
 
 type Props = {
   categories: { id: number; name: string; isDefault: boolean }[];
@@ -17,21 +20,60 @@ type Props = {
 type Notice = { success?: string; warnings: string[] };
 
 const PAGE_SIZE = 9;
+const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function matches(article: ArticleCardData, query: string) {
+  return [article.titleKo, article.originalTitle, article.summaryKo, article.summary].some((text) =>
+    text?.toLowerCase().includes(query),
+  );
+}
 
 export default function Dashboard({ categories, articles }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, startTransition] = useTransition();
   const [page, setPage] = useState(1);
-  const filtered = selected === null ? articles : articles.filter((a) => a.categoryId === selected);
+  const [source, setSource] = useState<ArticleSource | null>(null);
+  const [query, setQuery] = useState("");
+  // 입력은 바로 반영하고, 걸러내기는 한 박자 늦게 해서 타이핑이 끊기지 않게 한다.
+  const keyword = useDeferredValue(query.trim().toLowerCase());
+  const filtering = source !== null || keyword !== "";
+  const filtered = articles.filter(
+    (a) =>
+      (selected === null || a.categoryId === selected) &&
+      (source === null || a.source === source) &&
+      (keyword === "" || matches(a, keyword)),
+  );
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   // 기사가 줄어(카테고리 삭제 등) 현재 페이지가 사라지면 마지막 페이지를 보여준다.
   const currentPage = Math.min(page, totalPages);
   const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  // 카테고리를 바꾸면 첫 페이지부터 보여준다.
+  // 한 번의 '뉴스 가져오기'는 한 INSERT라 createdAt이 같다. 가장 최근 묶음(24시간 안)에 NEW를 붙인다.
+  const now = useNow();
+  const latestBatch = Math.max(0, ...articles.map((a) => a.createdAt.getTime()));
+  const showNew = now === null || now - latestBatch < NEW_WINDOW_MS;
+
+  // 필터를 바꾸면 첫 페이지부터 보여준다.
   function selectCategory(id: number | null) {
     setSelected(id);
+    setPage(1);
+  }
+
+  function selectSource(next: ArticleSource | null) {
+    setSource(next);
+    setPage(1);
+  }
+
+  function search(next: string) {
+    setQuery(next);
+    setPage(1);
+  }
+
+  function resetFilters() {
+    setSelected(null);
+    setSource(null);
+    setQuery("");
     setPage(1);
   }
 
@@ -108,12 +150,27 @@ export default function Dashboard({ categories, articles }: Props) {
             </div>
           )
         )}
-        <CategoryBar categories={categories} selected={selected} onSelect={selectCategory} />
+        <div className="space-y-3">
+          <CategoryBar categories={categories} selected={selected} onSelect={selectCategory} />
+          {articles.length > 0 && (
+            <FilterBar query={query} onQueryChange={search} source={source} onSourceChange={selectSource} />
+          )}
+          {keyword && (
+            <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">
+              ‘{query.trim()}’ 검색 결과 {filtered.length}개
+            </p>
+          )}
+        </div>
         {visible.length > 0 ? (
           <>
             <div ref={gridRef} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((article) => (
-                <ArticleCard key={article.id} article={article} />
+                <ArticleCard
+                  key={article.id}
+                  article={article}
+                  now={now}
+                  isNew={showNew && article.createdAt.getTime() === latestBatch}
+                />
               ))}
             </div>
             <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
@@ -128,6 +185,12 @@ export default function Dashboard({ categories, articles }: Props) {
               <FetchButton pending={pending} onClick={collect} />
             </EmptyState>
           )
+        ) : filtering ? (
+          <EmptyState title="조건에 맞는 뉴스가 없습니다." description="검색어나 출처를 바꿔 보세요.">
+            <button type="button" onClick={resetFilters} className={secondaryButton}>
+              필터 초기화
+            </button>
+          </EmptyState>
         ) : (
           <EmptyState title="이 카테고리에는 뉴스가 없습니다.">
             <button type="button" onClick={() => selectCategory(null)} className={secondaryButton}>

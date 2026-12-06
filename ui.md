@@ -49,7 +49,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 - 좌우 여백: `px-4 sm:px-6`
 - 구역 간격: `space-y-6`
 - 카드 안쪽 여백: `p-5`, 카드 간격: `gap-5`
-- 모서리: 카드 `rounded-xl`, 버튼 `rounded-lg`, 탭·배지 `rounded-full`
+- 모서리: 카드 `rounded-xl`, 버튼·탭(카테고리·출처)·입력칸 `rounded-lg`, 카드 안 카테고리 배지 `rounded-full`
 - 그림자: 평소 `shadow-sm`, 카드 hover 시 `shadow-md`
 
 ## 5. 메인 화면(`/`) 레이아웃
@@ -69,6 +69,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 ### 헤더
 
 - `border-b` 흰색 바, 높이 `h-16`
+- 스크롤해도 위에 붙어 있습니다: `sticky top-0 z-30 bg-white/90 backdrop-blur`(다크 `dark:bg-zinc-900/90`). z-30은 카드 전체 링크(z-10)보다 위
 - 왼쪽: 앱 이름 'AI 뉴스 수집기'
 - 오른쪽: '노션 설정' 링크, '뉴스 가져오기' 버튼, Clerk `UserButton`
 - 640px 미만(모바일)에서는 앱 이름이 잘리지 않도록 오른쪽을 줄입니다.
@@ -100,7 +101,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 
 | 상태 | 클래스 |
 |---|---|
-| 공통 | `rounded-full border px-4 py-1.5 text-sm font-medium transition-colors` |
+| 공통 | `rounded-lg border px-4 py-1.5 text-sm font-medium transition-colors` (`styles.ts`의 `tabBase`·`tabSelected`·`tabIdle`, 출처 필터와 같이 씀) |
 | 선택됨 | `border-indigo-600 bg-indigo-600 text-white` |
 | 선택 안 됨 | `border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100` |
 | 추가 버튼 | `border-dashed border-zinc-300 text-zinc-500 hover:border-indigo-500 hover:text-indigo-600` |
@@ -139,12 +140,14 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
   - 이미지가 없거나 불러오지 못하면 같은 크기의 연한 그라데이션(`from-indigo-50 to-zinc-100`)에 출처 이름을 보여줍니다(레이아웃이 흔들리지 않게)
 - 카테고리 배지: `rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700` (다크: `dark:bg-indigo-950 dark:text-indigo-300`)
 - 출처 표기: `TechCrunch` / `The Verge`
-- 날짜 표기: `2026. 12. 2.` (`ko-KR`). 발행일이 없으면 생략합니다.
+- 날짜 표기: 상대 시간('방금 전', 'N분 전', 'N시간 전', 'N일 전'), 7일이 넘으면 `2026. 12. 2.`(`ko-KR`). `<time>`의 `title`에 절대 날짜. 서버 렌더링 중에는 절대 날짜를 보여주고 화면이 뜬 뒤 상대 시간으로 바꿉니다(hydration 불일치 방지, `useNow`). 발행일이 없으면 생략합니다.
+- NEW 배지: 가장 최근 '뉴스 가져오기'로 들어온 기사(같은 `createdAt`, 24시간 안)에 카테고리 배지 옆 `rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700`
 - 상단 줄: 카테고리 배지는 길면 말줄임(`min-w-0 truncate`), 출처·날짜는 줄어들지 않게(`shrink-0`) 합니다.
 - 제목: `line-clamp-2`
 - 요약: 자르지 않고 전부 보여줍니다.
 - 하단 영역: `mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3` (카드 높이가 달라도 하단 정렬, 좁으면 다음 줄로)
-- 원문 링크: 새 탭으로 열고 `rel="noopener noreferrer"`를 붙입니다.
+- 카드 전체 클릭: 제목 링크의 `after:absolute after:inset-0`이 카드 전체를 덮어 어디를 눌러도 원문이 새 탭(`rel="noopener noreferrer"`)으로 열립니다. 키보드 포커스는 `::after`의 테두리로 카드 전체에 보여줍니다. 'Notion 저장'·'저장됨' 영역은 `relative z-10`으로 위에 올려 따로 눌립니다.
+- '원문 보기 ↗'는 링크가 아닌 안내 글자이며 카드 hover 때 강조색. 제목도 hover 때 `text-indigo-700`
 
 **Notion 버튼 상태**
 
@@ -173,6 +176,15 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 - 페이지가 7개를 넘으면 처음·끝과 현재 주변만 보여주고 나머지는 '…'로 줄입니다(모바일에서도 한 줄).
 - 페이지가 1개뿐이면 숨깁니다. 카테고리를 바꾸거나 새 기사를 가져오면 1페이지로 돌아가고, 페이지를 바꾸면 화면 맨 위로 올라갑니다.
 
+### 6.6 검색·출처 필터
+
+- 카테고리 바 아래 한 줄: 왼쪽 검색칸, 오른쪽 출처 토글('전체 / TechCrunch / The Verge'). 640px 미만에서는 두 줄로 쌓습니다. 기사가 하나도 없으면 숨깁니다.
+- 검색칸: `type="search"`, 돋보기 아이콘, `rounded-lg border border-zinc-300 py-2 pl-9 pr-9 text-sm`, 너비 `sm:max-w-sm`. 글자가 있으면 '×'(검색어 지우기) 버튼, Esc로도 지웁니다.
+- 검색 대상: 한국어·원문 제목과 요약(대소문자 무시). 입력하는 대로 걸러내며 `useDeferredValue`로 타이핑을 막지 않습니다.
+- 검색 중에는 툴바 아래 "‘검색어’ 검색 결과 N개"(`role="status"`).
+- 출처 토글은 카테고리 탭과 같은 모양, `aria-pressed`, `role="group" aria-label="출처"`.
+- 카테고리·출처·검색어는 함께 걸리며, 하나라도 바뀌면 1페이지로 돌아갑니다.
+
 ## 7. 화면 상태
 
 | 상황 | 표시 |
@@ -183,6 +195,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 | 한 출처·일부 기사 실패 | 완료 문구와 따로, 그 아래에 경고: "The Verge 뉴스를 가져오지 못했습니다." — 오류색, `role="alert"` |
 | 뉴스 없음 | 점선 테두리 상자(`rounded-xl border border-dashed`) 가운데에 아이콘, "아직 수집한 뉴스가 없습니다.", 안내 문구("TechCrunch와 The Verge의 AI 뉴스를 가져와 한국어로 요약해 드립니다."), '뉴스 가져오기' 버튼. 가져오는 중에는 이 상자 대신 진행 안내만 보여줍니다 |
 | 선택한 카테고리가 비어 있음 | 같은 상자에 "이 카테고리에는 뉴스가 없습니다."와 '전체 보기' 보조 버튼 |
+| 검색·출처 필터 결과 없음 | 같은 상자에 "조건에 맞는 뉴스가 없습니다.", "검색어나 출처를 바꿔 보세요.", '필터 초기화' 보조 버튼(카테고리·출처·검색어 모두 초기화) |
 | 불러오기 실패 | 헤더는 유지하고 가운데에 "뉴스를 불러오지 못했습니다."와 '다시 시도' 버튼(`error.tsx`) |
 
 ## 8. 반응형

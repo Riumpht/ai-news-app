@@ -39,6 +39,7 @@ async function DashboardData() {
       titleKo: articles.titleKo,
       summaryKo: articles.summaryKo,
       publishedAt: articles.publishedAt,
+      createdAt: articles.createdAt,
       imageUrl: articles.imageUrl,
       notionPageUrl: articles.notionPageUrl,
       categoryId: articles.categoryId,
@@ -74,7 +75,7 @@ function ArticleSkeleton() {
             <span
               key={i}
               style={{ width: `${width * 4}px` }}
-              className={`h-8 shrink-0 animate-pulse rounded-full ${bone}`}
+              className={`h-8 shrink-0 animate-pulse rounded-lg ${bone}`}
             />
           ))}
         </div>

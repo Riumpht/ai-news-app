@@ -2,13 +2,12 @@
 
 import { useRef, useState, useTransition } from "react";
 import { addCategory, deleteCategory } from "@/app/dashboard/actions";
-import { focusRing } from "./styles";
+import { focusRing, tabBase, tabIdle, tabSelected } from "./styles";
 import { MOTION_EASING, useFlip } from "./useFlip";
 
-const base = `shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${focusRing}`;
-const selectedClass = "border-indigo-600 bg-indigo-600 text-white";
-const idleClass =
-  "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800";
+const base = tabBase;
+const selectedClass = tabSelected;
+const idleClass = tabIdle;
 
 type Props = {
   categories: { id: number; name: string; isDefault: boolean }[];
@@ -150,7 +149,7 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
               maxLength={30}
               aria-label="새 카테고리 이름"
               placeholder="카테고리 이름"
-              className={`w-36 rounded-full border border-zinc-300 bg-white px-4 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900 ${focusRing}`}
+              className={`w-36 rounded-lg border border-zinc-300 bg-white px-4 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900 ${focusRing}`}
             />
             <button type="submit" disabled={pending} className={`${base} ${selectedClass} disabled:opacity-50`}>
               추가
