@@ -16,7 +16,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
           <Link
             href="/settings/notion"
             aria-label="노션 설정"
-            className={`rounded-lg p-1.5 text-sm font-medium text-zinc-600 hover:text-indigo-600 sm:p-0 dark:text-zinc-300 ${focusRing}`}
+            className={`rounded-lg p-1.5 text-sm font-medium text-zinc-600 hover:text-blue-600 sm:p-0 dark:text-zinc-300 ${focusRing}`}
           >
             <GearIcon />
             <span className="hidden sm:inline">노션 설정</span>

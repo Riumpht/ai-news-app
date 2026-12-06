@@ -49,7 +49,7 @@ export default function ArticleCard({ article, isNew, now }: Props) {
           <div className="flex min-w-0 items-center gap-1.5">
             <span
               title={article.categoryName}
-              className="min-w-0 truncate rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+              className="min-w-0 truncate rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
             >
               {article.categoryName}
             </span>
@@ -71,13 +71,13 @@ export default function ArticleCard({ article, isNew, now }: Props) {
             )}
           </span>
         </div>
-        <h2 className="line-clamp-2 break-keep text-lg font-semibold leading-snug text-zinc-900 group-hover:text-indigo-700 dark:text-zinc-50 dark:group-hover:text-indigo-300">
+        <h2 className="line-clamp-2 break-keep text-lg font-semibold leading-snug text-zinc-900 group-hover:text-blue-700 dark:text-zinc-50 dark:group-hover:text-blue-300">
           <a
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
             // 키보드 포커스는 카드 전체를 덮는 ::after에 테두리로 보여준다.
-            className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-indigo-600"
+            className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-blue-600"
           >
             {article.titleKo ?? article.originalTitle}
           </a>
@@ -92,7 +92,7 @@ export default function ArticleCard({ article, isNew, now }: Props) {
           {/* 카드 전체가 원문 링크이므로 여기는 안내 글자만 둔다. */}
           <span
             aria-hidden
-            className="text-sm font-medium text-zinc-600 group-hover:text-indigo-600 dark:text-zinc-300 dark:group-hover:text-indigo-400"
+            className="text-sm font-medium text-zinc-600 group-hover:text-blue-600 dark:text-zinc-300 dark:group-hover:text-blue-400"
           >
             원문 보기 ↗
           </span>

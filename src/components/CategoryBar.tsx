@@ -2,12 +2,13 @@
 
 import { useRef, useState, useTransition } from "react";
 import { addCategory, deleteCategory } from "@/app/dashboard/actions";
-import { focusRing, tabBase, tabIdle, tabSelected } from "./styles";
+import { focusRing, slidingTab, slidingTabIdle, slidingTabSelected, tabIndicator, tabSelected } from "./styles";
 import { MOTION_EASING, useFlip } from "./useFlip";
+import { useTabIndicator } from "./useTabIndicator";
 
-const base = tabBase;
-const selectedClass = tabSelected;
-const idleClass = tabIdle;
+const base = slidingTab;
+const selectedClass = slidingTabSelected;
+const idleClass = slidingTabIdle;
 
 type Props = {
   categories: { id: number; name: string; isDefault: boolean }[];
@@ -24,6 +25,9 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
   const [deleteError, setDeleteError] = useState("");
 
   const rowRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  useTabIndicator(rowRef, indicatorRef, selected === null ? "all" : String(selected));
 
   // 추가: 새 탭은 입력칸(add) 자리에서 출발해 '기타' 앞으로 들어간다.
   // 삭제: 탭이 빠지면 오른쪽 탭들이 왼쪽으로 미끄러져 빈자리를 메운다.
@@ -94,8 +98,14 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
         ref={rowRef}
         className="relative -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
+        <span
+          ref={indicatorRef}
+          aria-hidden
+          className={tabIndicator}
+        />
         <button
           type="button"
+          data-tab="all"
           aria-pressed={selected === null}
           onClick={() => onSelect(null)}
           className={`${base} ${selected === null ? selectedClass : idleClass}`}
@@ -105,7 +115,7 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
         {categories.map((c) => {
           const color = selected === c.id ? selectedClass : idleClass;
           return (
-            <span key={c.id} data-flip={c.id} className="relative inline-flex shrink-0">
+            <span key={c.id} data-flip={c.id} data-tab={c.id} className="relative inline-flex shrink-0">
               <button
                 type="button"
                 aria-pressed={selected === c.id}
@@ -151,7 +161,7 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
               placeholder="카테고리 이름"
               className={`w-36 rounded-lg border border-zinc-300 bg-white px-4 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900 ${focusRing}`}
             />
-            <button type="submit" disabled={pending} className={`${base} ${selectedClass} disabled:opacity-50`}>
+            <button type="submit" disabled={pending} className={`${base} ${tabSelected} disabled:opacity-50`}>
               추가
             </button>
             <button type="button" onClick={close} className={`${base} ${idleClass}`}>
@@ -163,7 +173,7 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
             type="button"
             data-flip="add"
             onClick={() => setAdding(true)}
-            className={`${base} border-dashed border-zinc-300 text-zinc-500 hover:border-indigo-500 hover:text-indigo-600 dark:border-zinc-700`}
+            className={`${base} border-dashed border-zinc-300 text-zinc-500 hover:border-blue-500 hover:text-blue-600 dark:border-zinc-700`}
           >
             + 카테고리 추가
           </button>

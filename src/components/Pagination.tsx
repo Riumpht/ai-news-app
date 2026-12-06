@@ -1,7 +1,7 @@
 import { focusRing } from "./styles";
 
 const base = `inline-flex h-9 min-w-8 items-center justify-center rounded-lg px-2 text-sm sm:min-w-9 font-medium transition-colors ${focusRing}`;
-const currentClass = "bg-indigo-600 text-white dark:bg-indigo-500";
+const currentClass = "bg-blue-600 text-white dark:bg-blue-500";
 const idleClass =
   "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:disabled:hover:bg-zinc-900";
 

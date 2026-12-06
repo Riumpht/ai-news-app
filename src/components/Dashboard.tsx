@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { fetchNews } from "@/app/dashboard/actions";
 import type { ArticleSource } from "@/db/schema";
 import AppHeader from "./AppHeader";
@@ -9,7 +10,7 @@ import CategoryBar from "./CategoryBar";
 import FilterBar from "./FilterBar";
 import Pagination from "./Pagination";
 import { primaryButton, primaryButtonCompact, secondaryButton } from "./styles";
-import { useFlip } from "./useFlip";
+import { MOTION_EASING, useFlip } from "./useFlip";
 import { useNow } from "./useNow";
 
 type Props = {
@@ -21,6 +22,14 @@ type Notice = { success?: string; warnings: string[] };
 
 const PAGE_SIZE = 9;
 const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+const FADE_OUT_MS = 150;
+const FADE_IN_MS = 250;
+
+// 카드 영역이 보여주는 조건. 검색어는 입력마다 흐려지면 거슬리므로 따로 바로 반영한다.
+type View = { selected: number | null; source: ArticleSource | null; page: number };
+const INITIAL_VIEW: View = { selected: null, source: null, page: 1 };
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function matches(article: ArticleCardData, query: string) {
   return [article.titleKo, article.originalTitle, article.summaryKo, article.summary].some((text) =>
@@ -29,24 +38,27 @@ function matches(article: ArticleCardData, query: string) {
 }
 
 export default function Dashboard({ categories, articles }: Props) {
-  const [selected, setSelected] = useState<number | null>(null);
+  // 탭·버튼(controls)은 누르는 즉시 바뀌고, 카드 영역(view)은 잠깐 흐려진 뒤 새 조건으로 바뀐다.
+  const [controls, setControls] = useState<View>(INITIAL_VIEW);
+  const [view, setView] = useState<View>(INITIAL_VIEW);
+  const latestRef = useRef<View>(INITIAL_VIEW);
+  const fadeRef = useRef<Animation | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, startTransition] = useTransition();
-  const [page, setPage] = useState(1);
-  const [source, setSource] = useState<ArticleSource | null>(null);
   const [query, setQuery] = useState("");
   // 입력은 바로 반영하고, 걸러내기는 한 박자 늦게 해서 타이핑이 끊기지 않게 한다.
   const keyword = useDeferredValue(query.trim().toLowerCase());
-  const filtering = source !== null || keyword !== "";
+  const filtering = view.source !== null || keyword !== "";
   const filtered = articles.filter(
     (a) =>
-      (selected === null || a.categoryId === selected) &&
-      (source === null || a.source === source) &&
+      (view.selected === null || a.categoryId === view.selected) &&
+      (view.source === null || a.source === view.source) &&
       (keyword === "" || matches(a, keyword)),
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   // 기사가 줄어(카테고리 삭제 등) 현재 페이지가 사라지면 마지막 페이지를 보여준다.
-  const currentPage = Math.min(page, totalPages);
+  const currentPage = Math.min(view.page, totalPages);
   const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   // 한 번의 '뉴스 가져오기'는 한 INSERT라 createdAt이 같다. 가장 최근 묶음(24시간 안)에 NEW를 붙인다.
@@ -54,33 +66,60 @@ export default function Dashboard({ categories, articles }: Props) {
   const latestBatch = Math.max(0, ...articles.map((a) => a.createdAt.getTime()));
   const showNew = now === null || now - latestBatch < NEW_WINDOW_MS;
 
+  // 조건을 바꾼다. 카드 영역을 흐리게 한 뒤(150ms) 새 카드로 바꾸고 다시 밝힌다(250ms).
+  // 흐려지는 중에 또 누르면 끝날 때 마지막 조건 하나만 반영한다.
+  function show(patch: Partial<View>, animate = true) {
+    const next = { ...latestRef.current, ...patch };
+    latestRef.current = next;
+    setControls(next);
+
+    const content = contentRef.current;
+    if (!animate || !content || prefersReducedMotion()) {
+      fadeRef.current?.cancel();
+      fadeRef.current = null;
+      setView(next);
+      return;
+    }
+    if (fadeRef.current) return;
+
+    const fadeOut = content.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(4px)" }], {
+      duration: FADE_OUT_MS,
+      easing: MOTION_EASING,
+      fill: "forwards",
+    });
+    fadeRef.current = fadeOut;
+    fadeOut.onfinish = () => {
+      if (fadeRef.current !== fadeOut) return;
+      fadeRef.current = null;
+      // 새 카드를 같은 프레임 안에 그려야 흐린 상태를 풀 때 옛 카드가 번쩍이지 않는다.
+      flushSync(() => setView(latestRef.current));
+      fadeOut.cancel();
+      content.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_IN_MS, easing: MOTION_EASING });
+    };
+  }
+
   // 필터를 바꾸면 첫 페이지부터 보여준다.
   function selectCategory(id: number | null) {
-    setSelected(id);
-    setPage(1);
+    show({ selected: id, page: 1 });
   }
 
   function selectSource(next: ArticleSource | null) {
-    setSource(next);
-    setPage(1);
+    show({ source: next, page: 1 });
   }
 
   function search(next: string) {
     setQuery(next);
-    setPage(1);
+    show({ page: 1 }, false);
   }
 
   function resetFilters() {
-    setSelected(null);
-    setSource(null);
     setQuery("");
-    setPage(1);
+    show({ selected: null, source: null, page: 1 });
   }
 
   function changePage(next: number) {
-    setPage(next);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    show({ page: next });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
   // 탭을 바꾸거나 새 기사가 들어오면, 남는 카드는 새 자리로 미끄러지고 새 카드는 아래에서 떠오른다.
@@ -91,6 +130,8 @@ export default function Dashboard({ categories, articles }: Props) {
       { transform: "none", opacity: 1 },
     ],
     enterDuration: 300,
+    // 새 카드가 한꺼번에 튀어나오지 않고 하나씩 차례로 떠오른다.
+    enterStagger: 30,
   });
 
   function collect() {
@@ -105,7 +146,7 @@ export default function Dashboard({ categories, articles }: Props) {
         const warnings: string[] = [];
         if (result.failedSources.length) warnings.push(`${result.failedSources.join(", ")} 뉴스를 가져오지 못했습니다.`);
         // 새 기사는 최신순으로 앞에 오므로 첫 페이지로 돌아간다.
-        if (result.added) setPage(1);
+        if (result.added) show({ page: 1 }, false);
         setNotice({
           success: result.added ? `새 기사 ${result.added}개를 추가했습니다.` : "새 기사가 없습니다.",
           warnings,
@@ -126,7 +167,7 @@ export default function Dashboard({ categories, articles }: Props) {
         {pending ? (
           <p
             role="status"
-            className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-200"
+            className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200"
           >
             <span
               aria-hidden
@@ -151,9 +192,9 @@ export default function Dashboard({ categories, articles }: Props) {
           )
         )}
         <div className="space-y-3">
-          <CategoryBar categories={categories} selected={selected} onSelect={selectCategory} />
+          <CategoryBar categories={categories} selected={controls.selected} onSelect={selectCategory} />
           {articles.length > 0 && (
-            <FilterBar query={query} onQueryChange={search} source={source} onSourceChange={selectSource} />
+            <FilterBar query={query} onQueryChange={search} source={controls.source} onSourceChange={selectSource} />
           )}
           {keyword && (
             <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -161,43 +202,46 @@ export default function Dashboard({ categories, articles }: Props) {
             </p>
           )}
         </div>
-        {visible.length > 0 ? (
-          <>
-            <div ref={gridRef} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((article) => (
-                <ArticleCard
-                  key={article.id}
-                  article={article}
-                  now={now}
-                  isNew={showNew && article.createdAt.getTime() === latestBatch}
-                />
-              ))}
-            </div>
-            <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
-          </>
-        ) : articles.length === 0 ? (
-          // 처음 가져오는 동안에는 위의 진행 안내만 보여준다.
-          !pending && (
-            <EmptyState
-              title="아직 수집한 뉴스가 없습니다."
-              description="TechCrunch와 The Verge의 AI 뉴스를 가져와 한국어로 요약해 드립니다."
-            >
-              <FetchButton pending={pending} onClick={collect} />
+        {/* 조건을 바꿀 때 이 영역 전체가 흐려졌다 밝아진다(show). */}
+        <div ref={contentRef} className="space-y-6">
+          {visible.length > 0 ? (
+            <>
+              <div ref={gridRef} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {visible.map((article) => (
+                  <ArticleCard
+                    key={article.id}
+                    article={article}
+                    now={now}
+                    isNew={showNew && article.createdAt.getTime() === latestBatch}
+                  />
+                ))}
+              </div>
+              <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
+            </>
+          ) : articles.length === 0 ? (
+            // 처음 가져오는 동안에는 위의 진행 안내만 보여준다.
+            !pending && (
+              <EmptyState
+                title="아직 수집한 뉴스가 없습니다."
+                description="TechCrunch와 The Verge의 AI 뉴스를 가져와 한국어로 요약해 드립니다."
+              >
+                <FetchButton pending={pending} onClick={collect} />
+              </EmptyState>
+            )
+          ) : filtering ? (
+            <EmptyState title="조건에 맞는 뉴스가 없습니다." description="검색어나 출처를 바꿔 보세요.">
+              <button type="button" onClick={resetFilters} className={secondaryButton}>
+                필터 초기화
+              </button>
             </EmptyState>
-          )
-        ) : filtering ? (
-          <EmptyState title="조건에 맞는 뉴스가 없습니다." description="검색어나 출처를 바꿔 보세요.">
-            <button type="button" onClick={resetFilters} className={secondaryButton}>
-              필터 초기화
-            </button>
-          </EmptyState>
-        ) : (
-          <EmptyState title="이 카테고리에는 뉴스가 없습니다.">
-            <button type="button" onClick={() => selectCategory(null)} className={secondaryButton}>
-              전체 보기
-            </button>
-          </EmptyState>
-        )}
+          ) : (
+            <EmptyState title="이 카테고리에는 뉴스가 없습니다.">
+              <button type="button" onClick={() => selectCategory(null)} className={secondaryButton}>
+                전체 보기
+              </button>
+            </EmptyState>
+          )}
+        </div>
       </main>
     </>
   );

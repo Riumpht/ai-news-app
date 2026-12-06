@@ -14,6 +14,8 @@ type FlipOptions = {
   /** 새 항목 등장 키프레임. dx, dy는 출발점에서 최종 위치까지의 거리(출발점 - 최종). */
   enter?: (dx: number, dy: number) => Keyframe[];
   enterDuration?: number;
+  /** 새 항목이 여럿이면 하나씩 이만큼(ms) 늦게 등장한다. */
+  enterStagger?: number;
   /** 새 항목이 보이도록 스크롤한다(가로 스크롤 줄용). */
   scrollIntoViewOnEnter?: boolean;
 };
@@ -49,6 +51,7 @@ export function useFlip(containerRef: RefObject<HTMLElement | null>, options: Fl
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const viewportHeight = window.innerHeight;
+    let entered = 0;
 
     for (const el of items) {
       const key = el.dataset.flip!;
@@ -70,7 +73,13 @@ export function useFlip(containerRef: RefObject<HTMLElement | null>, options: Fl
 
       if (isNew) {
         if (options.enter) {
-          el.animate(options.enter(dx, dy), { duration: options.enterDuration ?? 300, easing: MOTION_EASING });
+          el.animate(options.enter(dx, dy), {
+            duration: options.enterDuration ?? 300,
+            easing: MOTION_EASING,
+            delay: (options.enterStagger ?? 0) * entered++,
+            // 차례를 기다리는 동안에도 첫 키프레임(투명) 상태로 둔다.
+            fill: "backwards",
+          });
         }
       } else if (dx || dy) {
         el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {

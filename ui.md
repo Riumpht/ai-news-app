@@ -6,7 +6,7 @@
 
 - **읽기 우선**: 제목과 요약이 가장 잘 보여야 합니다. 장식은 최소화합니다.
 - **깔끔함**: 넉넉한 여백, 옅은 테두리, 약한 그림자를 씁니다.
-- **절제된 색**: 중립색(zinc)을 바탕으로 하고, 강조색(indigo)은 주요 동작과 선택 상태에만 씁니다.
+- **절제된 색**: 중립색(zinc)을 바탕으로 하고, 강조색(blue)은 주요 동작과 선택 상태에만 씁니다.
 - **일관성**: 같은 역할의 요소는 같은 클래스를 씁니다.
 
 ## 2. 색상
@@ -21,7 +21,7 @@
 | 제목 | `text-zinc-900` | `dark:text-zinc-50` |
 | 본문 | `text-zinc-600` | `dark:text-zinc-300` |
 | 보조 정보 | `text-zinc-500` | `dark:text-zinc-400` |
-| 강조(버튼) | `bg-indigo-600 text-white` | `dark:bg-indigo-500` |
+| 강조(버튼) | `bg-blue-600 text-white` | `dark:bg-blue-500` |
 | 성공 | `text-emerald-700` | `dark:text-emerald-400` |
 | 오류 | `text-red-700` | `dark:text-red-400` |
 
@@ -102,9 +102,12 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 | 상태 | 클래스 |
 |---|---|
 | 공통 | `rounded-lg border px-4 py-1.5 text-sm font-medium transition-colors` (`styles.ts`의 `tabBase`·`tabSelected`·`tabIdle`, 출처 필터와 같이 씀) |
-| 선택됨 | `border-indigo-600 bg-indigo-600 text-white` |
-| 선택 안 됨 | `border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100` |
-| 추가 버튼 | `border-dashed border-zinc-300 text-zinc-500 hover:border-indigo-500 hover:text-indigo-600` |
+| 선택됨 | 흰 글자, 배경은 아래 '선택 표시'가 칠함(자리 잡기 전에는 `border-blue-600 bg-blue-600 text-white`) |
+| 선택 안 됨 | `border-zinc-200 text-zinc-600 hover:bg-zinc-100` (배경 투명: 지나가는 선택 표시가 비쳐 보이게) |
+| 추가 버튼 | `border-dashed border-zinc-300 text-zinc-500 hover:border-blue-500 hover:text-blue-600` |
+
+- 선택 표시(`useTabIndicator`, 스타일은 `styles.ts`의 `slidingTab*`·`tabIndicator`): 탭 줄 안에 파란 칸(`absolute rounded-lg bg-blue-600`) 하나를 탭 뒤에 깔고, 선택이 바뀌면 그 칸이 새 탭의 자리·크기로 미끄러집니다(§10). 탭 글자색은 칸이 도착하는 시간에 맞춰 `duration-300`으로 바뀝니다. 탭이 줄바꿈되거나 추가·삭제되어 자리가 바뀌어도 따라갑니다.
+- 출처 필터 토글(§6.6)도 같은 선택 표시를 씁니다.
 
 ### 6.2 카테고리 추가
 
@@ -137,8 +140,8 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 - 카드: `group flex flex-col rounded-xl border border-zinc-200 bg-white shadow-sm transition-shadow hover:shadow-md`, 이미지 아래 본문은 `flex flex-1 flex-col gap-3 p-5`
 - 대표 이미지: 카드 맨 위, `aspect-video w-full rounded-t-xl object-cover`. 카드에 마우스를 올리면 살짝 확대(`group-hover:scale-[1.03]`, 움직임 줄이기 설정에서는 끔). 제목이 바로 아래 있으므로 `alt=""`, `loading="lazy"`
   - 이미지 출처: The Verge는 RSS 본문의 첫 이미지, TechCrunch는 기사 페이지의 `og:image`
-  - 이미지가 없거나 불러오지 못하면 같은 크기의 연한 그라데이션(`from-indigo-50 to-zinc-100`)에 출처 이름을 보여줍니다(레이아웃이 흔들리지 않게)
-- 카테고리 배지: `rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700` (다크: `dark:bg-indigo-950 dark:text-indigo-300`)
+  - 이미지가 없거나 불러오지 못하면 같은 크기의 연한 그라데이션(`from-blue-50 to-zinc-100`)에 출처 이름을 보여줍니다(레이아웃이 흔들리지 않게)
+- 카테고리 배지: `rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700` (다크: `dark:bg-blue-950 dark:text-blue-300`)
 - 출처 표기: `TechCrunch` / `The Verge`
 - 날짜 표기: 상대 시간('방금 전', 'N분 전', 'N시간 전', 'N일 전'), 7일이 넘으면 `2026. 12. 2.`(`ko-KR`). `<time>`의 `title`에 절대 날짜. 서버 렌더링 중에는 절대 날짜를 보여주고 화면이 뜬 뒤 상대 시간으로 바꿉니다(hydration 불일치 방지, `useNow`). 발행일이 없으면 생략합니다.
 - NEW 배지: 가장 최근 '뉴스 가져오기'로 들어온 기사(같은 `createdAt`, 24시간 안)에 카테고리 배지 옆 `rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700`
@@ -147,7 +150,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 - 요약: 자르지 않고 전부 보여줍니다.
 - 하단 영역: `mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3` (카드 높이가 달라도 하단 정렬, 좁으면 다음 줄로)
 - 카드 전체 클릭: 제목 링크의 `after:absolute after:inset-0`이 카드 전체를 덮어 어디를 눌러도 원문이 새 탭(`rel="noopener noreferrer"`)으로 열립니다. 키보드 포커스는 `::after`의 테두리로 카드 전체에 보여줍니다. 'Notion 저장'·'저장됨' 영역은 `relative z-10`으로 위에 올려 따로 눌립니다.
-- '원문 보기 ↗'는 링크가 아닌 안내 글자이며 카드 hover 때 강조색. 제목도 hover 때 `text-indigo-700`
+- '원문 보기 ↗'는 링크가 아닌 안내 글자이며 카드 hover 때 강조색. 제목도 hover 때 `text-blue-700`
 
 **Notion 버튼 상태**
 
@@ -164,7 +167,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 
 | 종류 | 클래스 |
 |---|---|
-| 주요('뉴스 가져오기') | `rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700` |
+| 주요('뉴스 가져오기') | `rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700` |
 | 보조('Notion 저장') | `rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100` |
 | 비활성 | `disabled:cursor-not-allowed disabled:opacity-50` |
 
@@ -172,7 +175,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 
 - 한 페이지에 카드 9개(3열 × 3줄). 선택한 카테고리의 기사 안에서 나눕니다.
 - 카드 그리드 아래 가운데에 '‹'(이전), 페이지 번호, '›'(다음) 버튼을 둡니다(`<nav aria-label="페이지">`, 현재 페이지는 `aria-current="page"`).
-- 현재 페이지: `bg-indigo-600 text-white`, 나머지: `border border-zinc-200 bg-white hover:bg-zinc-100`, 모두 `rounded-lg h-9`.
+- 현재 페이지: `bg-blue-600 text-white`, 나머지: `border border-zinc-200 bg-white hover:bg-zinc-100`, 모두 `rounded-lg h-9`.
 - 페이지가 7개를 넘으면 처음·끝과 현재 주변만 보여주고 나머지는 '…'로 줄입니다(모바일에서도 한 줄).
 - 페이지가 1개뿐이면 숨깁니다. 카테고리를 바꾸거나 새 기사를 가져오면 1페이지로 돌아가고, 페이지를 바꾸면 화면 맨 위로 올라갑니다.
 
@@ -182,7 +185,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 - 검색칸: `type="search"`, 돋보기 아이콘, `rounded-lg border border-zinc-300 py-2 pl-9 pr-9 text-sm`, 너비 `sm:max-w-sm`. 글자가 있으면 '×'(검색어 지우기) 버튼, Esc로도 지웁니다.
 - 검색 대상: 한국어·원문 제목과 요약(대소문자 무시). 입력하는 대로 걸러내며 `useDeferredValue`로 타이핑을 막지 않습니다.
 - 검색 중에는 툴바 아래 "‘검색어’ 검색 결과 N개"(`role="status"`).
-- 출처 토글은 카테고리 탭과 같은 모양, `aria-pressed`, `role="group" aria-label="출처"`.
+- 출처 토글은 카테고리 탭과 같은 모양과 미끄러지는 선택 표시(§6.1), `aria-pressed`, `role="group" aria-label="출처"`.
 - 카테고리·출처·검색어는 함께 걸리며, 하나라도 바뀌면 1페이지로 돌아갑니다.
 
 ## 7. 화면 상태
@@ -208,7 +211,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 
 ## 9. 접근성
 
-- 모든 버튼과 링크에 `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600`을 적용합니다.
+- 모든 버튼과 링크에 `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600`을 적용합니다.
 - 색만으로 상태를 구분하지 않고 글자나 아이콘을 함께 씁니다.
 - 완료·오류 알림은 `role="status"` 또는 `role="alert"`로 읽히게 합니다.
 - 카드는 `<article>`, 제목은 `<h2>`로 마크업합니다.
@@ -220,8 +223,10 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 | 동작 | 시간 | 모양 |
 |---|---|---|
 | 자리 이동(남는 항목) | 350ms | 이전 위치 → 새 위치 |
+| 카테고리·출처 선택 표시 | 350ms | 파란 칸이 이전 탭에서 새 탭까지 사이 탭들을 지나 미끄러지며 너비도 맞춤 |
 | 새 카테고리 탭 등장 | 450ms | 입력칸 자리에서 출발, `scale(0.85)`·흐림 → 원래 |
-| 새 카드 등장 | 300ms | 아래 6px·투명 → 제자리·불투명 |
+| 새 카드 등장 | 300ms | 아래 6px·투명 → 제자리·불투명. 여러 장이면 30ms씩 차례로 |
+| 카드 영역 전환 | 150ms + 250ms | 카테고리·출처·페이지를 바꾸면 탭은 바로 바뀌고, 카드 영역(그리드·페이지 버튼·빈 화면)은 투명·아래 4px로 흐려진 뒤 새 카드로 바뀌어 다시 밝아집니다. 흐려지는 중에 또 누르면 마지막 선택만 반영. 검색어 입력은 흐려지지 않고 바로 걸러냅니다 |
 | 카테고리 탭 삭제 | 150ms | 원래 → `scale(0.85)`·투명 |
 
 - 공통 easing: `cubic-bezier(0.2, 0, 0, 1)`

@@ -17,9 +17,9 @@ export default function ArticleImage({ src, sourceLabel }: Props) {
     return (
       <div
         aria-hidden
-        className={`${box} flex items-center justify-center bg-gradient-to-br from-indigo-50 to-zinc-100 dark:from-indigo-950 dark:to-zinc-900`}
+        className={`${box} flex items-center justify-center bg-gradient-to-br from-blue-50 to-zinc-100 dark:from-blue-950 dark:to-zinc-900`}
       >
-        <span className="text-sm font-semibold tracking-wide text-indigo-300 dark:text-indigo-800">
+        <span className="text-sm font-semibold tracking-wide text-blue-300 dark:text-blue-800">
           {sourceLabel}
         </span>
       </div>
