@@ -52,6 +52,12 @@ export function useTabIndicator(
     // 창 크기가 바뀌어 탭이 줄바꿈되면 애니메이션 없이 따라간다.
     const observer = new ResizeObserver(() => place(false));
     observer.observe(row);
-    return () => observer.disconnect();
+    // 가로 스크롤 줄에서 sticky 탭(예: '전체')은 스크롤해도 자리가 바뀌므로 함께 따라간다.
+    const onScroll = () => place(false);
+    row.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      row.removeEventListener("scroll", onScroll);
+    };
   });
 }

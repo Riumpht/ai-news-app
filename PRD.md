@@ -83,7 +83,7 @@
 | 로그인 | Clerk (`@clerk/nextjs`) |
 | 데이터베이스 | Neon (Postgres), Drizzle ORM |
 | RSS 파싱 | `rss-parser` |
-| 번역·요약·분류 | Claude API (`@anthropic-ai/sdk`, 모델 `claude-opus-5-5`, 구조화 출력) |
+| 번역·요약·분류 | Claude API (`@anthropic-ai/sdk`, 모델 `claude-haiku-5-5`, 구조화 출력) |
 | 노션 저장 | 공식 Notion MCP 서버, Claude API MCP 커넥터(베타) |
 
 ## 6. 데이터 모델
@@ -143,7 +143,7 @@
 
 ## 10. 위험 요소 및 확인 사항
 - **Notion MCP OAuth**: 외부 웹앱이 공식 Notion MCP의 OAuth(동적 클라이언트 등록, PKCE)를 쓸 수 있는지, 토큰 수명은 어떤지 구현 초기에 먼저 확인한다. 막히면 노션 공개 통합 OAuth와 Notion API 직접 호출로 바꾸는 방안을 검토한다.
-- **비용**: 기사마다 Claude Opus를 호출하면 비용이 든다. URL 중복 제거로 같은 기사를 다시 처리하지 않게 한다. 모델 변경 여부는 추후 결정한다.
+- **비용**: 번역·요약·분류는 기사마다 Claude Haiku(`claude-haiku-5-5`)를 한 번 호출한다(기사당 약 $0.0003). URL 중복 제거로 같은 기사를 다시 처리하지 않게 한다. 노션 저장은 Claude Opus를 쓴다.
 - **보안**: 노션 토큰은 암호화해 저장한다. 모든 쿼리는 userId로 거른다.
 
 ## 11. 구현 순서

@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
+import { resetCategories } from "@/lib/categories";
 import { collectNews, type CollectResult } from "@/lib/collect";
 import { saveToNotion, type SaveResult } from "@/lib/notion";
 
@@ -61,6 +62,18 @@ export async function deleteCategory(categoryId: number): Promise<{ error?: stri
     db.delete(categories).where(and(eq(categories.userId, userId), eq(categories.id, target.id))),
   ]);
 
+  revalidatePath("/dashboard");
+  return {};
+}
+
+export async function resetCategoryList(): Promise<{ error?: string }> {
+  const userId = await requireUserId();
+  try {
+    await resetCategories(userId);
+  } catch (error) {
+    console.error(error);
+    return { error: "카테고리를 초기화하지 못했습니다." };
+  }
   revalidatePath("/dashboard");
   return {};
 }

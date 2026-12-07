@@ -14,8 +14,12 @@ type FlipOptions = {
   /** 새 항목 등장 키프레임. dx, dy는 출발점에서 최종 위치까지의 거리(출발점 - 최종). */
   enter?: (dx: number, dy: number) => Keyframe[];
   enterDuration?: number;
-  /** 새 항목이 여럿이면 하나씩 이만큼(ms) 늦게 등장한다. */
+  /** 새 항목이 여럿이면 하나씩(또는 한 줄씩) 이만큼(ms) 늦게 등장한다. */
   enterStagger?: number;
+  /** "row"면 같은 줄(offsetTop이 같은) 항목은 함께, 다음 줄은 enterStagger만큼 늦게 등장한다. */
+  staggerBy?: "item" | "row";
+  /** 컨테이너가 처음 나타날 때도 모든 항목을 enter로 등장시킨다. */
+  animateOnMount?: boolean;
   /** 새 항목이 보이도록 스크롤한다(가로 스크롤 줄용). */
   scrollIntoViewOnEnter?: boolean;
 };
@@ -43,15 +47,21 @@ export function useFlip(containerRef: RefObject<HTMLElement | null>, options: Fl
     // offsetLeft/Top은 transform과 스크롤의 영향을 받지 않아서, 애니메이션 중에 재도 정확하다.
     const after = new Map(items.map((el) => [el.dataset.flip!, { x: el.offsetLeft, y: el.offsetTop }]));
     const keys = items.map((el) => el.dataset.flip).join("|");
-    const before = positionsRef.current;
+    const mounted = positionsRef.current;
     const changed = keys !== keysRef.current;
     positionsRef.current = after;
     keysRef.current = keys;
+    // 첫 마운트에서 animateOnMount면 '이전에 아무것도 없었던' 것으로 보고 모두 등장시킨다.
+    const before = mounted ?? (options.animateOnMount ? new Map<string, Position>() : null);
     if (!before || !changed) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const viewportHeight = window.innerHeight;
     let entered = 0;
+    // 새 항목들이 놓인 줄(위에서부터 0, 1, 2…)
+    const rows = [...new Set(items.filter((el) => !before.has(el.dataset.flip!)).map((el) => el.offsetTop))].sort(
+      (a, b) => a - b,
+    );
 
     for (const el of items) {
       const key = el.dataset.flip!;
@@ -76,7 +86,7 @@ export function useFlip(containerRef: RefObject<HTMLElement | null>, options: Fl
           el.animate(options.enter(dx, dy), {
             duration: options.enterDuration ?? 300,
             easing: MOTION_EASING,
-            delay: (options.enterStagger ?? 0) * entered++,
+            delay: (options.enterStagger ?? 0) * (options.staggerBy === "row" ? rows.indexOf(to.y) : entered++),
             // 차례를 기다리는 동안에도 첫 키프레임(투명) 상태로 둔다.
             fill: "backwards",
           });

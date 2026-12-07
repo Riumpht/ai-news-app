@@ -4,6 +4,7 @@ import Parser from "rss-parser";
 import { db } from "@/db";
 import { articles, type ArticleSource } from "@/db/schema";
 import { ensureCategories, FALLBACK_CATEGORY } from "./categories";
+import { enrichPending } from "./enrich";
 
 const FEEDS: { source: ArticleSource; label: string; url: string }[] = [
   { source: "techcrunch", label: "TechCrunch", url: "https://techcrunch.com/category/artificial-intelligence/feed/" },
@@ -14,7 +15,12 @@ const MAX_PER_FEED = 50; // 출처별 안전 상한
 const USER_AGENT = "ai-news-collector/0.1 (RSS reader)";
 const IMAGE_BACKFILL_LIMIT = 30; // 한 번 가져올 때 이미지를 다시 찾아볼 기존 기사 수
 
-export type CollectResult = { added: number; failedSources: string[] };
+export type CollectResult = {
+  added: number;
+  failedSources: string[];
+  processed: number; // 이번에 번역·요약·분류한 기사 수
+  pending: number; // 처리하지 못해 다음에 다시 시도할 기사 수
+};
 
 async function readFeed(feed: (typeof FEEDS)[number], since: number) {
   const parsed = await new Parser({
@@ -100,8 +106,18 @@ async function backfillImages(userId: string) {
 }
 
 export async function collectNews(userId: string): Promise<CollectResult> {
+  const { added, failedSources } = await saveNewArticles(userId);
+  // 새 기사가 없어도 지난번에 처리하지 못한 기사를 다시 처리한다.
+  const { processed, failed } = await enrichPending(userId).catch((error) => {
+    console.error("번역·요약·분류 실패", error);
+    return { processed: 0, failed: 0 };
+  });
+  return { added, failedSources, processed, pending: failed };
+}
+
+// 원문을 먼저 저장한다. 번역·요약·분류(enrichPending)가 끝나기 전까지는 '기타'에 둔다.
+async function saveNewArticles(userId: string): Promise<{ added: number; failedSources: string[] }> {
   const userCategories = await ensureCategories(userId);
-  // 카테고리 분류는 다음 단계(Claude)에서 하므로 지금은 모두 '기타'에 넣는다.
   const fallbackId = userCategories.find((c) => c.name === FALLBACK_CATEGORY)?.id;
   if (fallbackId === undefined) throw new Error("'기타' 카테고리가 없습니다.");
 

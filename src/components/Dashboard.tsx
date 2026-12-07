@@ -123,15 +123,18 @@ export default function Dashboard({ categories, articles }: Props) {
   }
 
   // 탭을 바꾸거나 새 기사가 들어오면, 남는 카드는 새 자리로 미끄러지고 새 카드는 아래에서 떠오른다.
+  // 처음 번역된 카드가 나타날 때(빈 화면 → 카드)도 같은 방식으로 등장한다.
   const gridRef = useRef<HTMLDivElement>(null);
   useFlip(gridRef, {
     enter: () => [
-      { transform: "translateY(6px)", opacity: 0 },
+      { transform: "translateY(12px)", opacity: 0 },
       { transform: "none", opacity: 1 },
     ],
-    enterDuration: 300,
-    // 새 카드가 한꺼번에 튀어나오지 않고 하나씩 차례로 떠오른다.
-    enterStagger: 30,
+    enterDuration: 400,
+    // 1행 → 2행 → 3행 순서로, 같은 줄의 카드는 함께 떠오른다.
+    enterStagger: 120,
+    staggerBy: "row",
+    animateOnMount: true,
   });
 
   function collect() {
@@ -145,10 +148,14 @@ export default function Dashboard({ categories, articles }: Props) {
         }
         const warnings: string[] = [];
         if (result.failedSources.length) warnings.push(`${result.failedSources.join(", ")} 뉴스를 가져오지 못했습니다.`);
+        if (result.pending) warnings.push(`기사 ${result.pending}개는 번역하지 못해 원문으로 보여 줍니다. 다음에 가져올 때 다시 시도합니다.`);
         // 새 기사는 최신순으로 앞에 오므로 첫 페이지로 돌아간다.
         if (result.added) show({ page: 1 }, false);
+        const success = result.added ? `새 기사 ${result.added}개를 추가했습니다.` : "새 기사가 없습니다.";
+        // 지난번에 번역하지 못한 기사를 이번에 처리했으면 함께 알린다.
+        const retried = result.processed - result.added;
         setNotice({
-          success: result.added ? `새 기사 ${result.added}개를 추가했습니다.` : "새 기사가 없습니다.",
+          success: retried > 0 ? `${success} 이전 기사 ${retried}개도 번역했습니다.` : success,
           warnings,
         });
       } catch {
