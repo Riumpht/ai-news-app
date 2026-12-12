@@ -1,13 +1,9 @@
 import type { ArticleSource } from "@/db/schema";
+import { SOURCE_LABELS } from "@/lib/sources";
 import ArticleImage from "./ArticleImage";
 import NotionSaveButton from "./NotionSaveButton";
 import { focusRing } from "./styles";
 import { formatAbsolute, formatRelative } from "./useNow";
-
-export const SOURCE_LABELS: Record<ArticleSource, string> = {
-  techcrunch: "TechCrunch",
-  theverge: "The Verge",
-};
 
 export type ArticleCardData = {
   id: number;

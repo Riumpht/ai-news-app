@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import type { ArticleSource } from "@/db/schema";
-import { SOURCE_LABELS } from "./ArticleCard";
+import { SOURCE_LABELS } from "@/lib/sources";
 import { focusRing, slidingTab, slidingTabIdle, slidingTabSelected, tabIndicator } from "./styles";
 import { useTabIndicator } from "./useTabIndicator";
 

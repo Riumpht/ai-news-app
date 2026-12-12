@@ -60,7 +60,8 @@ export const notionConnections = pgTable("notion_connections", {
   refreshToken: text(),
   expiresAt: timestamp({ withTimezone: true }),
   clientId: text().notNull(),
-  parentPageId: text(),
+  // 뉴스를 행으로 추가할 노션 데이터베이스 ID
+  databaseId: text(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
