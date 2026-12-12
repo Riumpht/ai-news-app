@@ -103,7 +103,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 
 | 상태 | 클래스 |
 |---|---|
-| 공통 | `rounded-lg border px-4 py-1.5 text-sm font-medium transition-colors` (`styles.ts`의 `tabBase`·`tabSelected`·`tabIdle`, 출처 필터와 같이 씀) |
+| 공통 | `rounded-lg border px-4 py-1.5 text-sm font-medium transition-colors` (`styles.ts`의 `slidingTab`·`slidingTabSelected`·`slidingTabIdle`, 출처 필터와 같이 씀) |
 | 선택됨 | 흰 글자, 배경은 아래 '선택 표시'가 칠함(자리 잡기 전에는 `border-blue-600 bg-blue-600 text-white`) |
 | 선택 안 됨 | `border-zinc-200 text-zinc-600 hover:bg-zinc-100` (배경 투명: 지나가는 선택 표시가 비쳐 보이게) |
 | 추가 버튼(+) | `border-blue-600 bg-blue-600 text-white hover:bg-blue-700` (다크 `bg-blue-500 hover:bg-blue-600`) |

@@ -36,4 +36,4 @@ npm run lint    # eslint (eslint.config.mjs의 flat config)
 - **카테고리**: 처음 로그인할 때 기본값을 생성(LLM·모델 / 투자·비즈니스 / 정책·규제 / 연구 / 제품·서비스 / 기타). 이름은 사용자 안에서 고유하고, `기타`(`isDefault`)는 삭제할 수 없으며, 카테고리를 삭제하면 그 기사는 `기타`로 옮깁니다. 변경 내용은 이후 분류부터 반영됩니다.
 - **노션 저장**: 공식 Notion MCP 서버(`https://mcp.notion.com/mcp`)에 대한 사용자별 OAuth(동적 클라이언트 등록 + PKCE). 토큰은 `TOKEN_ENCRYPTION_KEY`로 암호화해 `notion_connections`에 저장합니다. 저장 시 사용자의 토큰으로 Claude API MCP 커넥터(베타)를 호출해 사용자가 지정한 노션 데이터베이스(`notion_connections.databaseId`)에 행을 추가하고(컬럼 이름은 `src/lib/notion.ts`의 `NOTION_COLUMNS`가 기준), `articles.notionPageUrl`에 기록합니다. PRD §10에 따라 OAuth 가능 여부를 가장 먼저 확인해야 하며, 막히면 노션 공개 통합과 Notion API 직접 호출로 대체합니다.
 - **환경변수**: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`, `ANTHROPIC_API_KEY`, `TOKEN_ENCRYPTION_KEY`, `APP_URL`.
-- **라우트**: `/`(가져오기 버튼, 카테고리 탭, 카드 그리드), `/settings/categories`, `/settings/notion`, Clerk 로그인/회원가입.
+- **라우트**: `/`(로그인 안내, 로그인했으면 `/dashboard`로 보냄), `/dashboard`(가져오기 버튼, 카테고리 탭, 카드 그리드), `/settings/categories`, `/settings/notion`, Clerk 로그인/회원가입.
