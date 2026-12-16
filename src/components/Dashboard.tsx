@@ -1,14 +1,15 @@
 "use client";
 
-import { useDeferredValue, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { fetchNews } from "@/app/dashboard/actions";
 import type { ArticleSource } from "@/db/schema";
 import AppHeader from "./AppHeader";
 import ArticleCard, { type ArticleCardData } from "./ArticleCard";
 import CategoryBar from "./CategoryBar";
-import FilterBar from "./FilterBar";
 import Pagination from "./Pagination";
+import SearchBar from "./SearchBar";
+import SourceFilter from "./SourceFilter";
 import { primaryButton, primaryButtonCompact, secondaryButton } from "./styles";
 import { MOTION_EASING, useFlip } from "./useFlip";
 import { useNow } from "./useNow";
@@ -25,9 +26,9 @@ const NEW_WINDOW_MS = 24 * 60 * 60 * 1000;
 const FADE_OUT_MS = 150;
 const FADE_IN_MS = 250;
 
-// 카드 영역이 보여주는 조건. 검색어는 입력마다 흐려지면 거슬리므로 따로 바로 반영한다.
-type View = { selected: number | null; source: ArticleSource | null; page: number };
-const INITIAL_VIEW: View = { selected: null, source: null, page: 1 };
+// 카드 영역이 보여주는 조건. query는 '검색' 버튼이나 Enter로 제출한 검색어(앞뒤 공백 제외)다.
+type View = { selected: number | null; source: ArticleSource | null; query: string; page: number };
+const INITIAL_VIEW: View = { selected: null, source: null, query: "", page: 1 };
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -46,9 +47,9 @@ export default function Dashboard({ categories, articles }: Props) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, startTransition] = useTransition();
-  const [query, setQuery] = useState("");
-  // 입력은 바로 반영하고, 걸러내기는 한 박자 늦게 해서 타이핑이 끊기지 않게 한다.
-  const keyword = useDeferredValue(query.trim().toLowerCase());
+  // 검색칸에 입력 중인 글자. 제출하기 전에는 카드를 걸러내지 않는다.
+  const [draft, setDraft] = useState("");
+  const keyword = view.query.toLowerCase();
   const filtering = view.source !== null || keyword !== "";
   const filtered = articles.filter(
     (a) =>
@@ -107,14 +108,18 @@ export default function Dashboard({ categories, articles }: Props) {
     show({ source: next, page: 1 });
   }
 
+  // 제출한 검색어로 걸러낸다. 지우기(×, Esc)는 빈 검색어를 제출한 것과 같다.
   function search(next: string) {
-    setQuery(next);
-    show({ page: 1 }, false);
+    const query = next.trim();
+    setDraft(query);
+    // 같은 검색어를 다시 제출하면 카드 영역을 흐리지 않는다.
+    if (query === latestRef.current.query) return;
+    show({ query, page: 1 });
   }
 
   function resetFilters() {
-    setQuery("");
-    show({ selected: null, source: null, page: 1 });
+    setDraft("");
+    show({ selected: null, source: null, query: "", page: 1 });
   }
 
   function changePage(next: number) {
@@ -199,13 +204,13 @@ export default function Dashboard({ categories, articles }: Props) {
           )
         )}
         <div className="space-y-3">
+          {/* 검색칸 → 카테고리 탭 → 출처 토글 순서. 기사가 하나도 없으면 검색칸과 출처 토글은 숨긴다. */}
+          {articles.length > 0 && <SearchBar draft={draft} onDraftChange={setDraft} onSearch={search} />}
           <CategoryBar categories={categories} selected={controls.selected} onSelect={selectCategory} />
-          {articles.length > 0 && (
-            <FilterBar query={query} onQueryChange={search} source={controls.source} onSourceChange={selectSource} />
-          )}
-          {keyword && (
+          {articles.length > 0 && <SourceFilter source={controls.source} onSourceChange={selectSource} />}
+          {view.query && (
             <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">
-              ‘{query.trim()}’ 검색 결과 {filtered.length}개
+              ‘{view.query}’ 검색 결과 {filtered.length}개
             </p>
           )}
         </div>
