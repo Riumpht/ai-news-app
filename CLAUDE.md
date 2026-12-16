@@ -4,7 +4,14 @@
 
 ## 현재 상태
 
-저장소에는 아직 `create-next-app`이 만든 기본 구조만 있습니다(Next.js 16, React 19, Tailwind CSS 4, TypeScript, App Router, `src/` 구조, `@/*` → `src/*` 별칭). **무엇을 만들지는 `PRD.md`(한국어)가 기준입니다.** 구현 전에 반드시 읽으세요. 앱 코드, 로그인, DB와 그 밖의 PRD 의존성(Clerk, Drizzle/Neon, `rss-parser`, `@anthropic-ai/sdk`)은 아직 없으며, PRD §11의 순서대로 단계별로 추가합니다. 사용자가 구현을 명시적으로 승인하기 전에는 문서와 계획만 작성하세요.
+PRD §11의 핵심 기능이 구현되어 있습니다. **기능 요구사항은 `PRD.md`(한국어)가 기준입니다.** 새 기능을 만들기 전에 반드시 읽으세요. 사용자가 구현을 명시적으로 승인하기 전에는 문서와 계획만 작성하세요.
+
+- **기술 스택**: Next.js 16(App Router, `src/` 구조, `@/*` → `src/*` 별칭), React 19, TypeScript, Tailwind CSS 4, Clerk(로그인), Neon Postgres + Drizzle ORM(`drizzle/`에 마이그레이션), `rss-parser`, `@anthropic-ai/sdk`. 프로젝트 소개와 환경 설정 방법은 `README.md`에 있습니다.
+- **로그인·경로 보호**: `src/proxy.ts`(Next.js 16에서 미들웨어 대신 쓰는 proxy)가 `/`만 공개하고, 로그인하지 않은 사용자는 페이지면 `/`로 보내고 API면 401을 돌려줍니다. 로그인은 `/`에서 Clerk 모달로 합니다(`SignInGate`).
+- **수집·번역**: `src/lib/sources.ts`(RSS 출처), `src/lib/collect.ts`(수집 파이프라인), `src/lib/enrich.ts`(Claude 번역·요약·분류). 대시보드의 서버 액션은 `src/app/dashboard/actions.ts`.
+- **대시보드**: `src/components/Dashboard.tsx` 아래 카테고리 탭, 검색, 출처 필터, 페이지 나누기, 카드(NEW 표시, 상대 시간, 대표 이미지)가 있습니다.
+- **카테고리**: 기본값 생성과 관리 로직은 `src/lib/categories.ts`. 추가·삭제·기본값 되돌리기는 별도 설정 페이지가 아니라 대시보드의 카테고리 바(`CategoryBar.tsx`)에서 합니다.
+- **노션 저장**: Notion MCP OAuth(`src/app/api/notion/connect`, `callback`)와 MCP 커넥터 호출(`src/lib/notion.ts`)로 구현되어 있고, 저장할 데이터베이스는 `/settings/notion`에서 지정합니다. 토큰 암호화는 `src/lib/crypto.ts`.
 
 ## UI 가이드
 
@@ -20,6 +27,18 @@ npm run lint    # eslint (eslint.config.mjs의 flat config)
 ```
 
 테스트 러너는 아직 설정되어 있지 않습니다.
+
+## 기능 개발 흐름 (`/news-workflow`)
+
+새 기능은 `/news-workflow [브랜치 이름]` 명령(`.claude/commands/news-workflow.md`)으로 시작합니다.
+
+1. 현재 상태를 확인합니다. main이 아니면 경고하고 main으로 이동할지 묻습니다.
+2. 인자로 받은 이름으로 브랜치를 만듭니다. 인자가 없으면 기능을 묻고 영어 소문자-하이픈 이름을 제안합니다.
+3. "이제 개발을 시작하세요!"라고 안내하고, 이 파일을 다시 읽어 기술 스택과 컨벤션을 알려 줍니다.
+4. 사용자가 '완료' 또는 'done'을 입력하면 변경 파일과 lint 결과를 보여 주고 한국어 커밋 메시지를 제안합니다. 사용자가 확인하면 커밋한 뒤 main에 병합합니다.
+5. 병합이 끝나면 작업 내용을 요약합니다.
+
+push와 작업 브랜치 삭제는 자동으로 하지 않고 따로 묻습니다. 흐름을 바꿀 때는 명령 파일과 이 절을 함께 고치세요.
 
 ## Next.js 버전 주의
 
