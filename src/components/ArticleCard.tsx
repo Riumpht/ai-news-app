@@ -1,6 +1,7 @@
 import type { ArticleSource } from "@/db/schema";
 import { SOURCE_LABELS } from "@/lib/sources";
 import ArticleImage from "./ArticleImage";
+import DeleteArticleButton from "./DeleteArticleButton";
 import NotionSaveButton from "./NotionSaveButton";
 import { focusRing } from "./styles";
 import { formatAbsolute, formatRelative } from "./useNow";
@@ -32,7 +33,7 @@ type Props = {
 };
 
 // 제목 링크의 ::after가 카드 전체를 덮어 어디를 눌러도 원문이 열린다.
-// 노션 버튼·링크는 relative z-10으로 그 위에 올려 따로 눌리게 한다.
+// 노션 버튼·링크와 오른쪽 위 삭제 버튼은 z-10으로 그 위에 올려 따로 눌리게 한다.
 export default function ArticleCard({ article, isNew, now }: Props) {
   return (
     <article
@@ -40,6 +41,11 @@ export default function ArticleCard({ article, isNew, now }: Props) {
       className="group relative flex flex-col rounded-xl border border-zinc-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
     >
       <ArticleImage src={article.imageUrl || null} sourceLabel={SOURCE_LABELS[article.source]} />
+      <DeleteArticleButton
+        articleId={article.id}
+        title={article.titleKo ?? article.originalTitle}
+        savedToNotion={article.notionPageUrl !== null}
+      />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">

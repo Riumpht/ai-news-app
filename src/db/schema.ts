@@ -3,6 +3,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -51,6 +52,17 @@ export const articles = pgTable(
     index("articles_user_category_idx").on(t.userId, t.categoryId),
     index("articles_user_published_idx").on(t.userId, t.publishedAt),
   ],
+);
+
+// 사용자가 삭제한 기사의 URL. '뉴스 가져오기'가 같은 기사를 다시 넣지 않도록 남겨 둔다.
+export const deletedArticles = pgTable(
+  "deleted_articles",
+  {
+    userId: text().notNull(),
+    url: text().notNull(),
+    deletedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.url] })],
 );
 
 export const notionConnections = pgTable("notion_connections", {

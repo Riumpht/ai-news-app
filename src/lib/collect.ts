@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import Parser from "rss-parser";
 import { db } from "@/db";
-import { articles, type ArticleSource } from "@/db/schema";
+import { articles, deletedArticles, type ArticleSource } from "@/db/schema";
 import { ensureCategories, FALLBACK_CATEGORY } from "./categories";
 import { enrichPending } from "./enrich";
 
@@ -140,14 +140,19 @@ async function saveNewArticles(userId: string): Promise<{ added: number; failedS
   ];
   if (items.length === 0) return { added: 0, failedSources };
 
-  const seen = new Set(
-    (
-      await db
-        .select({ url: articles.url })
-        .from(articles)
-        .where(and(eq(articles.userId, userId), inArray(articles.url, items.map((i) => i.url))))
-    ).map((r) => r.url),
-  );
+  // 이미 저장한 기사와 사용자가 삭제한 기사는 건너뛴다.
+  const urls = items.map((i) => i.url);
+  const [saved, deleted] = await Promise.all([
+    db
+      .select({ url: articles.url })
+      .from(articles)
+      .where(and(eq(articles.userId, userId), inArray(articles.url, urls))),
+    db
+      .select({ url: deletedArticles.url })
+      .from(deletedArticles)
+      .where(and(eq(deletedArticles.userId, userId), inArray(deletedArticles.url, urls))),
+  ]);
+  const seen = new Set([...saved, ...deleted].map((r) => r.url));
   // 이미 저장한 기사는 페이지를 다시 열지 않도록 중복을 거른 뒤에 이미지를 찾는다.
   const fresh = await withImages(items.filter((i) => !seen.has(i.url)));
   if (fresh.length === 0) return { added: 0, failedSources };

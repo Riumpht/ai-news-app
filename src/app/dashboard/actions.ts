@@ -4,7 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { articles, categories } from "@/db/schema";
+import { articles, categories, deletedArticles } from "@/db/schema";
 import { resetCategories } from "@/lib/categories";
 import { collectNews, type CollectResult } from "@/lib/collect";
 import { saveToNotion, type SaveResult } from "@/lib/notion";
@@ -88,6 +88,26 @@ export async function fetchNews(): Promise<CollectResult | { error: string }> {
     console.error(error);
     return { error: "뉴스를 가져오지 못했습니다." };
   }
+}
+
+export async function deleteArticle(articleId: number): Promise<{ error?: string }> {
+  const userId = await requireUserId();
+  try {
+    const mine = and(eq(articles.userId, userId), eq(articles.id, Number(articleId)));
+    const [target] = await db.select({ url: articles.url }).from(articles).where(mine);
+    if (!target) return { error: "뉴스를 찾을 수 없습니다." };
+
+    // URL을 남기고 기사를 지우는 일은 한 트랜잭션으로 처리한다. 남긴 URL은 다시 가져오지 않는다.
+    await db.batch([
+      db.insert(deletedArticles).values({ userId, url: target.url }).onConflictDoNothing(),
+      db.delete(articles).where(mine),
+    ]);
+  } catch (error) {
+    console.error(error);
+    return { error: "삭제하지 못했습니다." };
+  }
+  revalidatePath("/dashboard");
+  return {};
 }
 
 export async function saveArticle(articleId: number): Promise<SaveResult> {

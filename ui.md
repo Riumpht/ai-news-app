@@ -154,6 +154,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 - 하단 영역: `mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3` (카드 높이가 달라도 하단 정렬, 좁으면 다음 줄로)
 - 카드 전체 클릭: 제목 링크의 `after:absolute after:inset-0`이 카드 전체를 덮어 어디를 눌러도 원문이 새 탭(`rel="noopener noreferrer"`)으로 열립니다. 키보드 포커스는 `::after`의 테두리로 카드 전체에 보여줍니다. 'Notion 저장'·'저장됨' 영역은 `relative z-10`으로 위에 올려 따로 눌립니다.
 - '원문 보기 ↗'는 링크가 아닌 안내 글자이며 카드 hover 때 강조색. 제목도 hover 때 `text-blue-700`
+- 삭제: 카드 오른쪽 위(이미지 위)에 '×' 버튼(`DeleteArticleButton`, `absolute right-2 top-2 z-10 size-8 rounded-full bg-white/90 shadow-sm`, hover 때 오류색)을 둡니다. 확인창("'제목' 뉴스를 삭제할까요?", 다시 가져오지 않는다는 안내, 노션에 저장한 기사면 "노션에서 따로 삭제해 주세요" 안내)을 거쳐 DB에서 지우고, 서버 요청과 동시에 카드가 작아지며 사라집니다(§10). 지운 기사의 URL은 `deleted_articles`에 남겨 '뉴스 가져오기'가 다시 넣지 않습니다. 남은 카드는 빈자리로 미끄러집니다. 실패하면 카드를 되돌리고 버튼 아래에 오류 문구(`role="alert"`)를 보여줍니다. `aria-label`은 "'제목' 뉴스 삭제"입니다. 노션에 이미 저장한 페이지는 지우지 않습니다.
 
 **Notion 버튼 상태**
 
@@ -232,6 +233,7 @@ font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgu
 | 새 카드 등장 | 400ms | 아래 12px·투명 → 제자리·불투명. 같은 행은 함께, 다음 행은 120ms씩 늦게(1행 → 2행 → 3행). 처음 화면에 카드가 나타날 때도 같음 |
 | 카드 영역 전환 | 150ms + 250ms | 카테고리·출처·페이지를 바꾸거나 검색어를 제출하면 탭은 바로 바뀌고, 카드 영역(그리드·페이지 버튼·빈 화면)은 투명·아래 4px로 흐려진 뒤 새 카드로 바뀌어 다시 밝아집니다. 흐려지는 중에 또 누르면 마지막 선택만 반영. 같은 검색어를 다시 제출하면 흐려지지 않습니다 |
 | 카테고리 탭 삭제 | 150ms | 원래 → `scale(0.85)`·투명 |
+| 뉴스 카드 삭제 | 150ms | 원래 → `scale(0.95)`·투명, 삭제가 끝나면 남은 카드가 자리 이동(350ms) |
 
 - 공통 easing: `cubic-bezier(0.2, 0, 0, 1)`
 - 목록의 구성이나 순서가 바뀔 때만 움직입니다. 글자 입력이나 선택 같은 다른 변화에서는 움직이지 않습니다.
