@@ -4,6 +4,7 @@ import { focusRing, primaryButton } from "./styles";
 
 type Props = {
   // 검색칸에 입력 중인 글자. 검색은 '검색' 버튼이나 Enter로 제출할 때만 한다(onSearch).
+  // 단, 입력칸이 비면 바로 검색을 푼다.
   draft: string;
   onDraftChange: (draft: string) => void;
   onSearch: (query: string) => void;
@@ -37,7 +38,8 @@ export default function SearchBar({ draft, onDraftChange, onSearch }: Props) {
           type="search"
           name="q"
           value={draft}
-          onChange={(e) => onDraftChange(e.target.value)}
+          // 입력칸을 직접 다 지우면 '×' 버튼도 사라지므로, 그때는 검색 결과도 함께 지운다.
+          onChange={(e) => (e.target.value === "" ? onSearch("") : onDraftChange(e.target.value))}
           // Esc는 검색어와 검색 결과를 함께 지운다. 한글 조합을 취소하는 Esc는 그대로 둔다.
           onKeyDown={(e) => e.key === "Escape" && !e.nativeEvent.isComposing && onSearch("")}
           aria-label="뉴스 검색"
