@@ -7,6 +7,7 @@ import type { ArticleSource } from "@/db/schema";
 import AppHeader from "./AppHeader";
 import ArticleCard, { type ArticleCardData } from "./ArticleCard";
 import CategoryBar from "./CategoryBar";
+import NewsCount from "./NewsCount";
 import Pagination from "./Pagination";
 import SearchBar from "./SearchBar";
 import SourceFilter from "./SourceFilter";
@@ -17,6 +18,8 @@ import { useNow } from "./useNow";
 type Props = {
   categories: { id: number; name: string; isDefault: boolean }[];
   articles: ArticleCardData[];
+  // DB에서 센 이 사용자의 뉴스 총 개수
+  totalCount: number;
 };
 
 type Notice = { success?: string; warnings: string[] };
@@ -38,7 +41,7 @@ function matches(article: ArticleCardData, query: string) {
   );
 }
 
-export default function Dashboard({ categories, articles }: Props) {
+export default function Dashboard({ categories, articles, totalCount }: Props) {
   // 탭·버튼(controls)은 누르는 즉시 바뀌고, 카드 영역(view)은 잠깐 흐려진 뒤 새 조건으로 바뀐다.
   const [controls, setControls] = useState<View>(INITIAL_VIEW);
   const [view, setView] = useState<View>(INITIAL_VIEW);
@@ -152,8 +155,12 @@ export default function Dashboard({ categories, articles }: Props) {
           return;
         }
         const warnings: string[] = [];
-        if (result.failedSources.length) warnings.push(`${result.failedSources.join(", ")} 뉴스를 가져오지 못했습니다.`);
-        if (result.pending) warnings.push(`기사 ${result.pending}개는 번역하지 못해 원문으로 보여 줍니다. 다음에 가져올 때 다시 시도합니다.`);
+        if (result.failedSources.length)
+          warnings.push(`${result.failedSources.join(", ")} 뉴스를 가져오지 못했습니다.`);
+        if (result.pending)
+          warnings.push(
+            `기사 ${result.pending}개는 번역하지 못해 원문으로 보여 줍니다. 다음에 가져올 때 다시 시도합니다.`,
+          );
         // 새 기사는 최신순으로 앞에 오므로 첫 페이지로 돌아간다.
         if (result.added) show({ page: 1 }, false);
         const success = result.added ? `새 기사 ${result.added}개를 추가했습니다.` : "새 기사가 없습니다.";
@@ -204,15 +211,23 @@ export default function Dashboard({ categories, articles }: Props) {
           )
         )}
         <div className="space-y-3">
-          {/* 검색칸 → 카테고리 탭 → 출처 토글 순서. 기사가 하나도 없으면 검색칸과 출처 토글은 숨긴다. */}
-          {articles.length > 0 && <SearchBar draft={draft} onDraftChange={setDraft} onSearch={search} />}
-          <CategoryBar categories={categories} selected={controls.selected} onSelect={selectCategory} />
-          {articles.length > 0 && <SourceFilter source={controls.source} onSourceChange={selectSource} />}
-          {view.query && (
-            <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">
-              ‘{view.query}’ 검색 결과 {filtered.length}개
-            </p>
+          {/* 툴바(개수 · 검색 · 출처) → 카테고리 탭. 기사가 하나도 없으면 빈 화면 안내가 대신하므로 툴바를 숨긴다.
+              모바일에서는 검색칸이 다음 줄 전체를 쓴다. */}
+          {articles.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <NewsCount total={totalCount} query={view.query} matched={filtered.length} />
+              <SearchBar
+                draft={draft}
+                onDraftChange={setDraft}
+                onSearch={search}
+                className="order-last w-full sm:order-none sm:w-auto sm:max-w-md sm:flex-1"
+              />
+              <div className="ml-auto">
+                <SourceFilter source={controls.source} onSourceChange={selectSource} />
+              </div>
+            </div>
           )}
+          <CategoryBar categories={categories} selected={controls.selected} onSelect={selectCategory} />
         </div>
         {/* 조건을 바꿀 때 이 영역 전체가 흐려졌다 밝아진다(show). */}
         <div ref={contentRef} className="space-y-6">
@@ -320,9 +335,7 @@ function EmptyState({
         />
       </svg>
       <p className="break-keep font-medium text-zinc-900 dark:text-zinc-50">{title}</p>
-      {description && (
-        <p className="max-w-sm break-keep text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
-      )}
+      {description && <p className="max-w-sm break-keep text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
       {children && <div className="mt-2">{children}</div>}
     </div>
   );

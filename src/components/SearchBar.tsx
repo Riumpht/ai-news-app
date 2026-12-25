@@ -1,6 +1,6 @@
 "use client";
 
-import { focusRing, primaryButton } from "./styles";
+import { focusRing, secondaryButton } from "./styles";
 
 type Props = {
   // 검색칸에 입력 중인 글자. 검색은 '검색' 버튼이나 Enter로 제출할 때만 한다(onSearch).
@@ -8,10 +8,12 @@ type Props = {
   draft: string;
   onDraftChange: (draft: string) => void;
   onSearch: (query: string) => void;
+  // 폼 너비는 놓이는 자리(툴바)에서 정한다.
+  className?: string;
 };
 
-// 카테고리 바 위의 키워드 검색: 검색칸과 '검색' 버튼.
-export default function SearchBar({ draft, onDraftChange, onSearch }: Props) {
+// 툴바 가운데의 키워드 검색: 검색칸과 '검색' 보조 버튼(Enter로도 검색).
+export default function SearchBar({ draft, onDraftChange, onSearch, className = "" }: Props) {
   return (
     <form
       role="search"
@@ -21,7 +23,7 @@ export default function SearchBar({ draft, onDraftChange, onSearch }: Props) {
         const value = new FormData(e.currentTarget).get("q");
         onSearch(typeof value === "string" ? value : draft);
       }}
-      className="flex w-full gap-2 sm:max-w-md"
+      className={`flex gap-2 ${className}`}
     >
       <div className="relative min-w-0 flex-1">
         <svg
@@ -32,7 +34,11 @@ export default function SearchBar({ draft, onDraftChange, onSearch }: Props) {
           strokeWidth={2}
           className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
+          />
         </svg>
         <input
           type="search"
@@ -57,7 +63,7 @@ export default function SearchBar({ draft, onDraftChange, onSearch }: Props) {
           </button>
         )}
       </div>
-      <button type="submit" className={`${primaryButton} shrink-0`}>
+      <button type="submit" className={`${secondaryButton} shrink-0 bg-white dark:bg-zinc-900`}>
         검색
       </button>
     </form>

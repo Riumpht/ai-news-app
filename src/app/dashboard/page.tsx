@@ -29,32 +29,33 @@ async function DashboardData() {
   if (!userId) redirect("/");
 
   const userCategories = await ensureCategories(userId);
-  const rows = await db
-    .select({
-      id: articles.id,
-      source: articles.source,
-      url: articles.url,
-      originalTitle: articles.originalTitle,
-      summary: articles.summary,
-      titleKo: articles.titleKo,
-      summaryKo: articles.summaryKo,
-      publishedAt: articles.publishedAt,
-      createdAt: articles.createdAt,
-      imageUrl: articles.imageUrl,
-      notionPageUrl: articles.notionPageUrl,
-      categoryId: articles.categoryId,
-      categoryName: categories.name,
-    })
-    .from(articles)
-    .innerJoin(
-      categories,
-      and(eq(articles.categoryId, categories.id), eq(categories.userId, userId)),
-    )
-    .where(eq(articles.userId, userId))
-    // 발행일이 없는 기사는 뒤로 보낸다.
-    .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.createdAt));
+  // 배지에 보여줄 총 개수는 DB에서 이 사용자의 기사만 센다.
+  const [totalCount, rows] = await Promise.all([
+    db.$count(articles, eq(articles.userId, userId)),
+    db
+      .select({
+        id: articles.id,
+        source: articles.source,
+        url: articles.url,
+        originalTitle: articles.originalTitle,
+        summary: articles.summary,
+        titleKo: articles.titleKo,
+        summaryKo: articles.summaryKo,
+        publishedAt: articles.publishedAt,
+        createdAt: articles.createdAt,
+        imageUrl: articles.imageUrl,
+        notionPageUrl: articles.notionPageUrl,
+        categoryId: articles.categoryId,
+        categoryName: categories.name,
+      })
+      .from(articles)
+      .innerJoin(categories, and(eq(articles.categoryId, categories.id), eq(categories.userId, userId)))
+      .where(eq(articles.userId, userId))
+      // 발행일이 없는 기사는 뒤로 보낸다.
+      .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.createdAt)),
+  ]);
 
-  return <Dashboard categories={userCategories} articles={rows} />;
+  return <Dashboard categories={userCategories} articles={rows} totalCount={totalCount} />;
 }
 
 const bone = "rounded bg-zinc-200 dark:bg-zinc-800";
@@ -70,14 +71,24 @@ function ArticleSkeleton() {
         <p role="status" className="sr-only">
           뉴스를 불러오는 중…
         </p>
-        <div aria-hidden className="flex gap-2 overflow-hidden py-1">
-          {[14, 20, 24, 20, 14, 16].map((width, i) => (
+        <div className="space-y-3">
+          {/* 툴바: 개수 · 검색칸 · 출처 세그먼트 */}
+          <div aria-hidden className="flex animate-pulse flex-wrap items-center gap-3">
+            <span className={`h-4 w-24 ${bone}`} />
             <span
-              key={i}
-              style={{ width: `${width * 4}px` }}
-              className={`h-8 shrink-0 animate-pulse rounded-lg ${bone}`}
+              className={`order-last h-[38px] w-full rounded-lg sm:order-none sm:w-auto sm:max-w-md sm:flex-1 ${bone}`}
             />
-          ))}
+            <span className={`ml-auto h-9 w-28 rounded-lg sm:w-60 ${bone}`} />
+          </div>
+          <div aria-hidden className="flex gap-2 overflow-hidden py-1">
+            {[14, 20, 24, 20, 14, 16].map((width, i) => (
+              <span
+                key={i}
+                style={{ width: `${width * 4}px` }}
+                className={`h-8 shrink-0 animate-pulse rounded-lg ${bone}`}
+              />
+            ))}
+          </div>
         </div>
         <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 9 }, (_, i) => (

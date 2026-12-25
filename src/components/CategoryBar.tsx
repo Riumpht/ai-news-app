@@ -288,7 +288,7 @@ export default function CategoryBar({ categories, selected, onSelect }: Props) {
             onClick={() => setAdding(true)}
             aria-label="카테고리 추가"
             title="카테고리 추가"
-            className={`${base} ${tabSelected} hover:border-blue-700 hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600`}
+            className={`${base} ${idleClass}`}
           >
             +
           </button>

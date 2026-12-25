@@ -1,5 +1,4 @@
-export const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+export const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
 const primaryBase = `rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 ${focusRing}`;
 
@@ -22,3 +21,14 @@ export const slidingTabSelected = `${tabSelected} in-data-[indicator]:border-tra
 export const slidingTabIdle =
   "border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800";
 export const tabIndicator = "pointer-events-none absolute left-0 top-0 hidden rounded-lg bg-blue-600";
+
+// 출처 필터처럼 덜 중요한 선택지에 쓰는 세그먼트 버튼. 회색 트랙 안에서 고른 칸만 흰색으로 떠 보인다.
+// 파란색은 '뉴스 가져오기'와 선택한 카테고리에만 남겨 두기 위해 중립색으로 그린다(ui.md §2).
+export const segmentTrack = "relative inline-flex shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800";
+export const segment = `relative whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors duration-300 ${focusRing}`;
+// 칸이 자리를 잡기 전(서버 렌더링 포함)에는 스스로 흰 배경을 칠하고, 트랙에 data-indicator가 붙으면 칸에 넘긴다.
+export const segmentSelected =
+  "bg-white text-zinc-900 shadow-sm in-data-[indicator]:bg-transparent in-data-[indicator]:shadow-none dark:bg-zinc-700 dark:in-data-[indicator]:bg-transparent dark:text-zinc-50";
+export const segmentIdle = "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50";
+export const segmentIndicator =
+  "pointer-events-none absolute left-0 top-0 hidden rounded-md bg-white shadow-sm dark:bg-zinc-700";
