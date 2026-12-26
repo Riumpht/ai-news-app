@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import AppHeader from "@/components/AppHeader";
+import ArticleSkeletonGrid from "@/components/ArticleSkeletonGrid";
 import Dashboard from "@/components/Dashboard";
+import { skeletonBone } from "@/components/styles";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { ensureCategories } from "@/lib/categories";
@@ -58,14 +60,15 @@ async function DashboardData() {
   return <Dashboard categories={userCategories} articles={rows} totalCount={totalCount} />;
 }
 
-const bone = "rounded bg-zinc-200 dark:bg-zinc-800";
-
 // 실제 화면(헤더, 카테고리 바, 카드)과 같은 틀을 그려 데이터가 와도 화면이 밀리지 않게 한다.
 function ArticleSkeleton() {
   return (
     <>
       <AppHeader>
-        <span aria-hidden className={`h-8 w-20 animate-pulse rounded-lg sm:h-9 sm:w-28 ${bone}`} />
+        <span
+          aria-hidden
+          className={`h-8 w-20 animate-pulse motion-reduce:animate-none rounded-lg sm:h-9 sm:w-28 ${skeletonBone}`}
+        />
       </AppHeader>
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
         <p role="status" className="sr-only">
@@ -73,51 +76,24 @@ function ArticleSkeleton() {
         </p>
         <div className="space-y-3">
           {/* 툴바: 개수 · 검색칸 · 출처 세그먼트 */}
-          <div aria-hidden className="flex animate-pulse flex-wrap items-center gap-3">
-            <span className={`h-4 w-24 ${bone}`} />
+          <div aria-hidden className="flex animate-pulse motion-reduce:animate-none flex-wrap items-center gap-3">
+            <span className={`h-4 w-24 ${skeletonBone}`} />
             <span
-              className={`order-last h-[38px] w-full rounded-lg sm:order-none sm:w-auto sm:max-w-md sm:flex-1 ${bone}`}
+              className={`order-last h-[38px] w-full rounded-lg sm:order-none sm:w-auto sm:max-w-md sm:flex-1 ${skeletonBone}`}
             />
-            <span className={`ml-auto h-9 w-28 rounded-lg sm:w-60 ${bone}`} />
+            <span className={`ml-auto h-9 w-28 rounded-lg sm:w-60 ${skeletonBone}`} />
           </div>
           <div aria-hidden className="flex gap-2 overflow-hidden py-1">
             {[14, 20, 24, 20, 14, 16].map((width, i) => (
               <span
                 key={i}
                 style={{ width: `${width * 4}px` }}
-                className={`h-8 shrink-0 animate-pulse rounded-lg ${bone}`}
+                className={`h-8 shrink-0 animate-pulse motion-reduce:animate-none rounded-lg ${skeletonBone}`}
               />
             ))}
           </div>
         </div>
-        <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 9 }, (_, i) => (
-            <div
-              key={i}
-              className="flex animate-pulse flex-col rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-            >
-              <span className="aspect-video w-full rounded-t-xl bg-zinc-200 dark:bg-zinc-800" />
-              <div className="flex flex-col gap-3 p-5">
-                <div className="flex items-center justify-between">
-                  <span className={`h-5 w-16 rounded-full ${bone}`} />
-                  <span className={`h-3 w-28 ${bone}`} />
-                </div>
-                <span className={`h-5 w-11/12 ${bone}`} />
-                <span className={`h-5 w-2/3 ${bone}`} />
-                <div className="space-y-2 pt-1">
-                  <span className={`block h-3.5 w-full ${bone}`} />
-                  <span className={`block h-3.5 w-full ${bone}`} />
-                  <span className={`block h-3.5 w-full ${bone}`} />
-                  <span className={`block h-3.5 w-4/5 ${bone}`} />
-                </div>
-                <div className="mt-2 flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                  <span className={`h-4 w-20 ${bone}`} />
-                  <span className={`h-8 w-24 rounded-lg ${bone}`} />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ArticleSkeletonGrid />
       </main>
     </>
   );

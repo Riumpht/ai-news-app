@@ -6,6 +6,7 @@ import { fetchNews } from "@/app/dashboard/actions";
 import type { ArticleSource } from "@/db/schema";
 import AppHeader from "./AppHeader";
 import ArticleCard, { type ArticleCardData } from "./ArticleCard";
+import ArticleSkeletonGrid from "./ArticleSkeletonGrid";
 import CategoryBar from "./CategoryBar";
 import NewsCount from "./NewsCount";
 import Pagination from "./Pagination";
@@ -246,8 +247,10 @@ export default function Dashboard({ categories, articles, totalCount }: Props) {
               <Pagination page={currentPage} totalPages={totalPages} onChange={changePage} />
             </>
           ) : articles.length === 0 ? (
-            // 처음 가져오는 동안에는 위의 진행 안내만 보여준다.
-            !pending && (
+            // 처음 가져오는 동안에는 카드가 들어올 자리에 스켈레톤을 보여준다(진행 문구는 위의 안내가 알린다).
+            pending ? (
+              <ArticleSkeletonGrid />
+            ) : (
               <EmptyState
                 title="아직 수집한 뉴스가 없습니다."
                 description="TechCrunch와 The Verge의 AI 뉴스를 가져와 한국어로 요약해 드립니다."

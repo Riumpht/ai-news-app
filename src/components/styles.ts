@@ -32,3 +32,6 @@ export const segmentSelected =
 export const segmentIdle = "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50";
 export const segmentIndicator =
   "pointer-events-none absolute left-0 top-0 hidden rounded-md bg-white shadow-sm dark:bg-zinc-700";
+
+// 로딩 중 글자·버튼 자리를 대신하는 회색 막대
+export const skeletonBone = "rounded bg-zinc-200 dark:bg-zinc-800";
